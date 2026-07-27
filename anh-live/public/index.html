@@ -153,7 +153,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 </div>
 
 <div class="nav-wrap"><div class="nav-g">
-  <button class="nb on" onclick="SS('utama',this)">📊 Utama</button>
+  <button class="nb on" onclick="SS('karakter',this)">👤 Karakteristik</button>
+  <button class="nb" onclick="SS('utama',this)">📊 Utama</button>
   <button class="nb" onclick="SS('pipeline',this)">🔄 Pipeline</button>
   <button class="nb" onclick="SS('historis',this)">📅 Historis</button>
   <button class="nb" onclick="SS('sumber',this)">📣 Sumber</button>
@@ -163,13 +164,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   <button class="nb" onclick="SS('risk',this)">🛡️ Risk Monitor</button>
   <button class="nb" onclick="SS('analisa',this)">🏢 Analisa Cabang</button>
   <button class="nb" onclick="SS('kecamatan',this)">🗺️ Kecamatan</button>
-  <button class="nb" onclick="SS('karakter',this)">👤 Karakteristik</button>
   <button class="nb" onclick="SS('forecast',this)">🔮 Forecast</button>
 </div></div>
 
 
 <!-- ===== UTAMA ===== -->
-<div class="sec on" id="s-utama">
+<div class="sec" id="s-utama">
   <div class="mr" id="mMet"><div class="skel" style="grid-column:span 6"></div></div>
   <div class="g2">
     <div class="card"><div class="ct">Customer Bulanan 2026 — By Bulan Order</div><div style="position:relative;height:190px"><canvas id="cB26"></canvas></div></div>
@@ -432,7 +432,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 </div>
 
 <!-- ===== KARAKTERISTIK PELANGGAN ===== -->
-<div class="sec" id="s-karakter">
+<div class="sec on" id="s-karakter">
   <div style="background:#F9F7F2;border-radius:10px;padding:.75rem 1rem;margin-bottom:1rem;font-size:12px;color:#6B5E45;line-height:1.7;border:1px solid #E8E4DA">
     <strong style="color:#3B2A13">Karakteristik Pelanggan — H2 2026 (Live):</strong>
     Dianalisis dari kolom <em>NAMA, BULAN &amp; TAHUN KELAHIRAN</em> di spreadsheet.
@@ -578,6 +578,16 @@ const MNS=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','De
 const YRS=[2020,2021,2022,2023,2024,2025];
 const YC=['#C8DFFA','#9EC8F0','#5DCAA5','#EF9F27','#E24B4A','#534AB7'];
 const YR_TOT=[25693,27927,29991,24998,20850,19219];
+
+// ── Karakteristik statis Jan–Mei 2026 (H1 spreadsheet) ──────
+// Juni tidak dimasukkan → sudah tercakup di live H2 (spreadsheet H2 mulai dari Juni)
+const KARAK_H1={
+  total_rows:8205,total_with_birth:6253,parse_errors:765,
+  age_buckets:{"preorder":109,"0-7":1218,"8-30":1806,"1-3bln":1070,"3bln-1thn":564,"1-5thn":514,"5-10thn":277,"10-20thn":316,"20thn+":379,"unknown":1952},
+  age_daily:{"0":130,"1":87,"2":122,"3":217,"4":268,"5":185,"6":125,"7":84,"8":85,"9":82,"10":95,"11":115,"12":71,"13":65,"14":64,"15":65,"16":88,"17":80,"18":76,"19":85,"20":67,"21":52,"22":68,"23":64,"24":70,"25":68,"26":82,"27":75,"28":93,"29":92,"30":104,"31":96,"32":113,"33":72,"34":60,"35":39,"36":41,"37":34,"38":33,"39":38,"40":14,"41":21,"42":21,"43":21,"44":19,"45":15,"46":12,"47":24,"48":13,"49":14,"50":16,"51":16,"52":23,"53":14,"54":8,"55":17,"56":11,"57":11,"58":18,"59":18,"60":6},
+  hari_pesan:{"0":1144,"1":1387,"2":1255,"3":1131,"4":1164,"5":1033,"6":1091},
+  hari_kirim:{"0":1864,"1":861,"2":786,"3":791,"4":965,"5":1265,"6":1673}
+};
 var LIVE={loaded:false,summary:null,weekly:null,pipeline:null,repeat:null,sumber:null,karakteristik:null};
 var WKC={};
 var WEEKS=[];
@@ -928,16 +938,26 @@ function renderKec(){
   document.getElementById('kecCabContent').innerHTML='<div style="background:#F9F7F2;padding:10px 14px;border-radius:8px;margin-bottom:.5rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:12px"><span><strong>'+cabName(d.cabang)+'</strong> · '+d.total.toLocaleString('id')+' customer · <strong>'+d.kecamatan_count+'</strong> kecamatan unik</span><span style="color:#6B5E45">Top: <strong>'+d.top_kecamatan+'</strong> ('+d.top_pct+'%)</span></div>'+h;
 }
 function bKarakter(){
-  var d=LIVE.karakteristik;
-  if(!d||d.error){
-    document.getElementById('karMet').innerHTML='<div class="mc" style="grid-column:span 4;text-align:center;padding:20px;color:#9B8E78">⏳ Data karakteristik belum dimuat. Pastikan endpoint <strong>karakteristik</strong> sudah ditambahkan ke Apps Script v11.</div>';
-    return;
-  }
+  var live=LIVE.karakteristik;
+  function mergeBuckets(a,b){var r={};['preorder','0-7','8-30','1-3bln','3bln-1thn','1-5thn','5-10thn','10-20thn','20thn+','unknown'].forEach(function(k){r[k]=(a[k]||0)+(b[k]||0);});return r;}
+  function mergeDaily(a,b){var r={};for(var i=0;i<=60;i++){var k=String(i);r[k]=(a[k]||0)+(b[k]||0);}return r;}
+  function mergeHari(a,b){var r={};for(var i=0;i<7;i++){var k=String(i);r[k]=(a[k]||0)+(b[k]||0);}return r;}
+  var liveOk=live&&!live.error;
+  // Merge Jan-Mei statis (KARAK_H1) + live H2 Jun-Des. Juni tidak double: H1 hanya Jan-Mei.
+  var d={
+    total_rows:KARAK_H1.total_rows+(liveOk?live.total_rows:0),
+    total_with_birth:KARAK_H1.total_with_birth+(liveOk?live.total_with_birth:0),
+    parse_errors:KARAK_H1.parse_errors+(liveOk?live.parse_errors:0),
+    age_buckets:mergeBuckets(KARAK_H1.age_buckets,liveOk?live.age_buckets:{}),
+    age_daily:mergeDaily(KARAK_H1.age_daily,liveOk?live.age_daily:{}),
+    hari_pesan:mergeHari(KARAK_H1.hari_pesan,liveOk?live.hari_pesan:{}),
+    hari_kirim:mergeHari(KARAK_H1.hari_kirim,liveOk?live.hari_kirim:{})
+  };
   var pct=d.total_rows>0?Math.round(d.total_with_birth/d.total_rows*100):0;
   document.getElementById('karMet').innerHTML=
-    '<div class="mc"><div class="ml">Total Pesanan H2 2026</div><div class="mv">'+d.total_rows.toLocaleString('id')+'</div><div class="ms neu">data live</div></div>'
+    '<div class="mc"><div class="ml">Total Pesanan 2026</div><div class="mv">'+d.total_rows.toLocaleString('id')+'</div><div class="ms neu">Jan–Mei statis + Jun–Des live</div></div>'
     +'<div class="mc live-card"><div class="ml">Ada Data Lahir</div><div class="mv">'+d.total_with_birth.toLocaleString('id')+'</div><div class="ms up">'+pct+'% coverage</div></div>'
-    +'<div class="mc"><div class="ml">NULL / Tanpa Data</div><div class="mv">'+((d.age_buckets&&d.age_buckets.unknown)||0).toLocaleString('id')+'</div><div class="ms neu">'+(100-pct)+'% baris</div></div>'
+    +'<div class="mc"><div class="ml">Null / Tanpa Data</div><div class="mv">'+((d.age_buckets&&d.age_buckets.unknown)||0).toLocaleString('id')+'</div><div class="ms neu">'+(100-pct)+'% baris</div></div>'
     +'<div class="mc"><div class="ml">Parse Error</div><div class="mv">'+(d.parse_errors||0)+'</div><div class="ms neu">format tdk dikenali</div></div>';
 
   var BUCKET_LABELS=['Pre-order','0–7 Hari\n(Sunnah)','8–30 Hari\n(Bln 1)','1–3 Bulan','3 Bln–1 Thn','1–5 Tahun\n(Balita)','5–10 Tahun','10–20 Tahun','> 20 Tahun'];
@@ -1010,7 +1030,7 @@ window.addEventListener('DOMContentLoaded',function(){
   var curM=new Date().getMonth()+1;
   var sel=document.getElementById('selBulan');
   for(var i=0;i<sel.options.length;i++){if(parseInt(sel.options[i].value)===curM){sel.selectedIndex=i;break;}}
-  setTimeout(function(){bUtama();fetchLive();},100);
+  setTimeout(function(){bKarakter();fetchLive();},100);
 });
 </script>
 </body>
