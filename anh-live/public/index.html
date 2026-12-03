@@ -608,7 +608,7 @@ async function fetchLive(){
     var [sum,wk,pip,src,paket,srcCab,kec,daily,kambing,karakter]=await Promise.all([
       fetchAPI('summary'),fetchAPI('weekly'),fetchAPI('pipeline'),fetchAPI('sumber'),
       fetchAPI('paket'),fetchAPI('sumber_cabang'),fetchAPI('kecamatan'),
-      fetchDaily(200),fetchAPI('kambing'),fetchAPI('karakteristik')
+      fetchDaily(365),fetchAPI('kambing'),fetchAPI('karakteristik')
     ]);
     LIVE={loaded:true,summary:sum,weekly:wk,pipeline:pip,sumber:src,paket:paket,sumber_cabang:srcCab,kecamatan:kec,daily:daily,kambing:kambing,karakteristik:karakter};
     if(wk&&wk.by_cabang){WKC=wk.by_cabang;WEEKS=wk.weeks||[];}
@@ -626,6 +626,7 @@ function updateHM2026(wk){
     for(var i=6;i<12;i++){if(monthly[i]>0)HM[2026][i]=monthly[i];}
   }
   if(LIVE.summary){var m=new Date().getMonth();if(m>=6)HM[2026][m]=LIVE.summary.this_month;}
+  if(LIVE.kambing&&LIVE.kambing.monthly_all){for(var mL=7;mL<=12;mL++){var kd=LIVE.kambing.monthly_all[mL];if(kd)EKOR_2026[mL-1]=Object.values(kd).reduce(function(a,b){return a+b;},0);}}
 }
 
 async function fetchAPI(type){
@@ -699,23 +700,27 @@ function bUtama(){
     +(pm!==null?'<div class="mc"><div class="ml">'+MNS[m-2]+' (full)</div><div class="mv">'+pm.toLocaleString('id')+'</div><div class="ms neu">bulan penuh</div></div>':'');
 
   var c;
-  c=ch('cB26');if(c)c._c=new Chart(c,{type:'bar',data:{labels:MNS,datasets:[{data:HM[2026].map(function(v){return v||null;}),backgroundColor:MNS.map(function(_,i){return i===m-1?'#BA7517':i<6?'#D4A04A':'#EDE3D4';})}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:10}},grid:{display:false}},y:{beginAtZero:true,ticks:{font:{size:10}}}}}});
+  c=ch('cB26');if(c)c._c=new Chart(c,{type:'bar',data:{labels:MNS,datasets:[{data:HM[2026].map(function(v){return v||null;}),backgroundColor:MNS.map(function(_,i){return i===m-1?'#BA7517':HM[2026][i]>0?'#D4A04A':'#EDE3D4';})}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:10}},grid:{display:false}},y:{beginAtZero:true,ticks:{font:{size:10}}}}}});
   var wkLabels=[],wkVals=[];
   if(LIVE.daily&&LIVE.daily.daily){var byWeek={};LIVE.daily.daily.forEach(function(d){if(!d.date.startsWith('2026'))return;if(parseInt(d.date.substr(5,2))!==m)return;var dt=new Date(d.date+'T00:00:00');var tmp=new Date(Date.UTC(dt.getFullYear(),dt.getMonth(),dt.getDate()));var dayNum=tmp.getUTCDay()||7;tmp.setUTCDate(tmp.getUTCDate()+4-dayNum);var yearStart=new Date(Date.UTC(tmp.getUTCFullYear(),0,1));var wk=Math.ceil((((tmp-yearStart)/86400000)+1)/7);var wkKey='W'+(wk<10?'0'+wk:wk);byWeek[wkKey]=(byWeek[wkKey]||0)+d.count;});var sortedWks=Object.keys(byWeek).sort();wkLabels=sortedWks;wkVals=sortedWks.map(function(w){return byWeek[w];});}
   document.getElementById('wkLbl').textContent=gmn()+' 2026';
   c=ch('cWkBul');if(c)c._c=new Chart(c,{type:'bar',data:{labels:wkLabels,datasets:[{data:wkVals,backgroundColor:'#BA7517',borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:11}},grid:{display:false}},y:{beginAtZero:true,ticks:{font:{size:10}}}}}});
   var ekor26Vals=EKOR_2026.slice(0,12).map(function(v){return v||null;});
   var pes26Vals=HM[2026].slice(0,12).map(function(v){return v||null;});
-  c=ch('cEkorBul');if(c)c._c=new Chart(c,{type:'bar',data:{labels:MNS,datasets:[{label:'Pesanan',data:pes26Vals,backgroundColor:MNS.map(function(_,i){return i<6?'#D4A04A':'#EDE3D4';}),borderRadius:3,yAxisID:'y',order:2},{label:'Ekor',data:ekor26Vals,type:'line',borderColor:'#5DCAA5',backgroundColor:'transparent',borderWidth:2.5,pointRadius:3,pointBackgroundColor:'#5DCAA5',tension:0.3,yAxisID:'y1',order:1}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false}},scales:{x:{ticks:{font:{size:10}},grid:{display:false}},y:{beginAtZero:true,position:'left',ticks:{font:{size:10}}},y1:{beginAtZero:true,position:'right',ticks:{font:{size:10}},grid:{display:false}}}}});
+  c=ch('cEkorBul');if(c)c._c=new Chart(c,{type:'bar',data:{labels:MNS,datasets:[{label:'Pesanan',data:pes26Vals,backgroundColor:MNS.map(function(_,i){return i===m-1?'#BA7517':HM[2026][i]>0?'#D4A04A':'#EDE3D4';}),borderRadius:3,yAxisID:'y',order:2},{label:'Ekor',data:ekor26Vals,type:'line',borderColor:'#5DCAA5',backgroundColor:'transparent',borderWidth:2.5,pointRadius:3,pointBackgroundColor:'#5DCAA5',tension:0.3,yAxisID:'y1',order:1}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false}},scales:{x:{ticks:{font:{size:10}},grid:{display:false}},y:{beginAtZero:true,position:'left',ticks:{font:{size:10}}},y1:{beginAtZero:true,position:'right',ticks:{font:{size:10}},grid:{display:false}}}}});
   var trendYrs=['2020','2021','2022','2023','2024','2025','2026*'];
-  var trenPes=[25693,27927,29991,24998,20850,19219,10175];
-  var trenEkor=[34003,36867,38953,30428,25861,21387,12667]; // 2026* Jan-Jun fixed
+  var totPes26=HM[2026].reduce(function(a,b){return a+b;},0);
+  var totEkor26=EKOR_2026.reduce(function(a,b){return a+b;},0);
+  var trenPes=YRS.map(function(y){return HM[y].reduce(function(a,b){return a+b;},0);}).concat([totPes26]);
+  var trenEkor=YRS.map(function(y){return EKOR_HIST[y].reduce(function(a,b){return a+b;},0);}).concat([totEkor26]);
   var trenRatio=trenPes.map(function(p,i){return p>0?+(trenEkor[i]/p).toFixed(2):0;});
   c=ch('cEkorTren');if(c)c._c=new Chart(c,{type:'bar',data:{labels:trendYrs,datasets:[{label:'Pesanan',data:trenPes,backgroundColor:'rgba(186,117,23,0.7)',borderRadius:3,yAxisID:'y',order:3},{label:'Ekor',data:trenEkor,type:'line',borderColor:'#5DCAA5',backgroundColor:'transparent',borderWidth:2.5,pointRadius:4,pointBackgroundColor:'#5DCAA5',tension:0.3,yAxisID:'y',order:2},{label:'Ratio',data:trenRatio,type:'line',borderColor:'#D4C9B0',backgroundColor:'transparent',borderWidth:1.5,pointRadius:3,borderDash:[4,3],tension:0.3,yAxisID:'y2',order:1}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:10}},grid:{display:false}},y:{beginAtZero:true,position:'left',ticks:{font:{size:10},callback:function(v){return v>=1000?(v/1000).toFixed(0)+'k':v;}}},y2:{position:'right',min:0.8,max:1.6,ticks:{font:{size:10},callback:function(v){return v+'x';}},grid:{display:false}}}}});
   c=ch('c5y');if(c)c._c=new Chart(c,{type:'bar',data:{labels:['2021','2022','2023','2024','2025'],datasets:[{data:[27927,29991,24998,20850,19219],backgroundColor:['#9EC8F0','#5DCAA5','#EF9F27','#E24B4A','#534AB7']}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:10}},grid:{display:false}},y:{beginAtZero:false,min:17000,ticks:{font:{size:10}}}}}});
   c=ch('c3y');if(c)c._c=new Chart(c,{type:'line',data:{labels:MNS,datasets:[{label:'2024',data:HM[2024],borderColor:'#B5D4F4',backgroundColor:'transparent',borderWidth:1.5,pointRadius:0,tension:0.3,borderDash:[4,3]},{label:'2025',data:HM[2025],borderColor:'#EF9F27',backgroundColor:'transparent',borderWidth:2,pointRadius:0,tension:0.3},{label:'2026',data:HM[2026].map(function(v){return v||null;}),borderColor:'#BA7517',backgroundColor:'rgba(186,117,23,0.08)',borderWidth:2.5,pointRadius:3,fill:true,tension:0.3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{font:{size:10}}},x:{ticks:{font:{size:10}},grid:{display:false}}}}});
-  var sd=m<=6?SRC26[m]||{}:{};
-  if(LIVE.sumber&&m===new Date().getMonth()+1)LIVE.sumber.forEach(function(s){if(s.this_month>0)sd[s.sumber]=s.this_month;});
+  var curCalendarM=new Date().getMonth()+1;
+  var sd=m<=6?Object.assign({},SRC26[m]||{}):{};
+  if(LIVE.sumber&&m===curCalendarM)LIVE.sumber.forEach(function(s){if(s.this_month>0)sd[s.sumber]=s.this_month;});
+  else if(LIVE.sumber&&m===curCalendarM-1&&m>6)LIVE.sumber.forEach(function(s){if(s.last_month>0)sd[s.sumber]=s.last_month;});
   var sk=Object.keys(sd),sv=Object.values(sd),st=sv.reduce(function(a,b){return a+b;},0);
   c=ch('cPS');if(c)c._c=new Chart(c,{type:'doughnut',data:{labels:sk,datasets:[{data:sv,backgroundColor:SC,borderWidth:1,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},cutout:'55%'}});
   document.getElementById('lgPS').innerHTML=st>0?sk.map(function(k,i){return'<span style="display:flex;align-items:center;gap:3px"><span class="lsq" style="background:'+SC[i]+'"></span>'+k+' <strong>'+Math.round(sv[i]/st*100)+'%</strong></span>';}).join(''):'<span style="color:#9B8E78;font-size:10px">Data belum tersedia</span>';
@@ -772,11 +777,37 @@ function bHistoris(){
   c=ch('cHM');if(c)c._c=new Chart(c,{type:'line',data:{labels:MNS,datasets:YRS.map(function(y,i){return{label:String(y),data:HM[y],borderColor:YC[i],backgroundColor:'transparent',borderWidth:i>=3?2:1.5,pointRadius:0,tension:0.3,borderDash:i<3?[4,3]:[]};}).concat([{label:'2026',data:HM[2026].map(function(v){return v||null;}),borderColor:'#BA7517',backgroundColor:'transparent',borderWidth:2.5,pointRadius:2,tension:0.3}])},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{font:{size:10}}},x:{ticks:{font:{size:10}},grid:{display:false}}}}});
   document.getElementById('lgdH').innerHTML=YRS.map(function(y,i){return'<span><span class="lsq" style="background:'+YC[i]+'"></span>'+y+'</span>';}).join('')+'<span><span class="lsq" style="background:#BA7517"></span><strong>2026 ★</strong></span>';
   var rows=[2026].concat(YRS.slice().reverse());
-  document.getElementById('tHist').innerHTML=rows.map(function(y){var d=HM[y],tot=d.reduce(function(a,b){return a+b;},0);var py=y>2020?HM[y-1]:null,pt2=py?py.reduce(function(a,b){return a+b;},0):null;var chg=pt2?pt(pt2,tot):null,cc=chg&&chg>0?'up':chg&&chg<0?'dn':'neu';return'<tr class="'+(y===2026?'r-hi':'')+'"><td style="font-weight:800">'+y+(y===2026?' ★':'')+'</td>'+d.map(function(v,i){return'<td class="nr"'+(y===2026&&i>=6?' style="color:#D4C9B0"':'')+'>'+(v||'—')+'</td>';}).join('')+'<td class="nr" style="font-weight:800">'+tot.toLocaleString('id')+'</td><td class="nr '+cc+'">'+( chg!==null?(chg>0?'+':'')+chg+'%':'—')+'</td></tr>';}).join('');
+  document.getElementById('tHist').innerHTML=rows.map(function(y){var d=HM[y],tot=d.reduce(function(a,b){return a+b;},0);var py=y>2020?HM[y-1]:null,pt2=py?py.reduce(function(a,b){return a+b;},0):null;var chg=pt2?pt(pt2,tot):null,cc=chg&&chg>0?'up':chg&&chg<0?'dn':'neu';return'<tr class="'+(y===2026?'r-hi':'')+'"><td style="font-weight:800">'+y+(y===2026?' ★':'')+'</td>'+d.map(function(v){return'<td class="nr"'+(y===2026&&!v?' style="color:#D4C9B0"':'')+'>'+(v||'—')+'</td>';}).join('')+'<td class="nr" style="font-weight:800">'+tot.toLocaleString('id')+'</td><td class="nr '+cc+'">'+( chg!==null?(chg>0?'+':'')+chg+'%':'—')+'</td></tr>';}).join('');
+}
+
+function getSrcYrWithLive(){
+  var srcK=Object.keys(SRC_YR),res={};
+  if(LIVE.sumber_cabang&&LIVE.sumber_cabang.length>0){
+    // Jan–Mei statis dari SRC26[1..5] (+ selisih Lainnya H1 = 48) + Jun–Des penuh dari LIVE.sumber_cabang
+    var h1Sum=0,h1Target=HM[2026].slice(0,5).reduce(function(a,b){return a+b;},0);
+    srcK.forEach(function(k){
+      res[k]=SRC_YR[k].slice(0,6);
+      var janMei=0;
+      for(var mo=1;mo<=5;mo++)janMei+=(SRC26[mo]&&SRC26[mo][k])||0;
+      h1Sum+=janMei;
+      res[k][6]=janMei;
+    });
+    if(h1Target>h1Sum)res['Lainnya'][6]=(res['Lainnya'][6]||0)+(h1Target-h1Sum);
+    LIVE.sumber_cabang.forEach(function(d){
+      for(var s in d.sumber){
+        var key=res[s]!==undefined?s:'Lainnya';
+        res[key][6]=(res[key][6]||0)+d.sumber[s];
+      }
+    });
+  }else{
+    srcK.forEach(function(k){res[k]=SRC_YR[k].slice();});
+  }
+  var tot26=srcK.reduce(function(acc,k){return acc+(res[k][6]||0);},0);
+  return {bySrc:res,ytot:YR_TOT.concat([tot26])};
 }
 
 function bSumber(){
-  var m=gm(),mn=gmn();
+  var m=gm(),mn=gmn(),curMonth=new Date().getMonth()+1;
   document.getElementById('srcBulLbl').textContent=mn+' 2026';
   var selCab=document.getElementById('selCabangSumber');
   if(selCab&&selCab.options.length<=1){var allCabsSet={};for(var cab in SRC_CAB26)allCabsSet[cab]=1;if(LIVE.sumber_cabang)LIVE.sumber_cabang.forEach(function(d){allCabsSet[d.cabang]=1;});Object.keys(allCabsSet).sort().forEach(function(cab){var opt=document.createElement('option');opt.value=cab;opt.textContent=cabName(cab);selCab.appendChild(opt);});}
@@ -784,26 +815,26 @@ function bSumber(){
   document.getElementById('cabSumberInfo').textContent=filterCabang?'(Data '+cabName(filterCabang)+' 2026)':'(Data seluruh 53 cabang)';
   var sd={};
   if(filterCabang){var srcH1=SRC_CAB26[filterCabang]||{};Object.keys(srcH1).forEach(function(s){sd[s]=(sd[s]||0)+srcH1[s];});if(LIVE.sumber_cabang){var liveCab=LIVE.sumber_cabang.find(function(d){return d.cabang===filterCabang;});if(liveCab)Object.keys(liveCab.sumber).forEach(function(s){sd[s]=(sd[s]||0)+liveCab.sumber[s];});}document.getElementById('srcBulLbl').textContent='Total 2026';}
-  else{var liveS=LIVE.sumber;if(liveS&&m===new Date().getMonth()+1)liveS.forEach(function(r){sd[r.sumber]=r.this_month;});else sd=SRC26[m]||{};}
+  else{var liveS=LIVE.sumber;if(liveS&&m===curMonth)liveS.forEach(function(r){if(r.this_month>0)sd[r.sumber]=r.this_month;});else if(liveS&&m===curMonth-1&&m>6)liveS.forEach(function(r){if(r.last_month>0)sd[r.sumber]=r.last_month;});else sd=Object.assign({},SRC26[m]||{});}
   var sk=Object.keys(sd),sv=sk.map(function(k){return sd[k];}),st=sv.reduce(function(a,b){return a+b;},0);
   var c;
   c=ch('cSB');if(c)c._c=new Chart(c,{type:'doughnut',data:{labels:sk,datasets:[{data:sv,backgroundColor:SC,borderWidth:1,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},cutout:'55%'}});
   document.getElementById('lgSB').innerHTML=st>0?sk.map(function(k,i){return'<span style="display:flex;align-items:center;gap:3px;font-size:11px"><span class="lsq" style="background:'+SC[i]+'"></span>'+k+': <strong>'+sv[i].toLocaleString('id')+'</strong> ('+Math.round(sv[i]/st*100)+'%)</span>';}).join(''):'<span style="color:#9B8E78">Data belum tersedia</span>';
   var isPct=window._trenMode==='pct';
   var srcK=Object.keys(SRC_YR);
-  var ytot=YR_TOT.concat([HM[2026].reduce(function(a,b){return a+b;},0)]);
-  var datasets=srcK.map(function(k,i){var vals=isPct?SRC_YR[k].map(function(v,idx){var t=ytot[idx]||1;return+(v/t*100).toFixed(1);}):SRC_YR[k];return{label:k,data:vals,borderColor:SC[i],backgroundColor:'transparent',borderWidth:2,pointRadius:2,tension:0.3};});
+  var srcInfo=getSrcYrWithLive(),srcYrData=srcInfo.bySrc,ytot=srcInfo.ytot;
+  var datasets=srcK.map(function(k,i){var vals=isPct?srcYrData[k].map(function(v,idx){var t=ytot[idx]||1;return+(v/t*100).toFixed(1);}):srcYrData[k];return{label:k,data:vals,borderColor:SC[i],backgroundColor:'transparent',borderWidth:2,pointRadius:2,tension:0.3};});
   c=ch('cST');if(c)c._c=new Chart(c,{type:'line',data:{labels:YRS.map(String).concat(["'26*"]),datasets:datasets},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{font:{size:10},callback:function(v){return v+(isPct?'%':'');}}},x:{ticks:{font:{size:10}},grid:{display:false}}}}});
   document.getElementById('lgST').innerHTML=srcK.map(function(k,i){return'<span><span class="lsq" style="background:'+SC[i]+'"></span>'+k+'</span>';}).join('');
   document.getElementById('btnTrenMode').textContent=isPct?'Tampilkan angka':'Tampilkan %';
-  var curMonth=new Date().getMonth()+1;
-  var monthsList=[1,2,3,4,5,6];if(curMonth>6)monthsList.push(curMonth);
+  var monthsList=[1,2,3,4,5,6];if(curMonth-1>6)monthsList.push(curMonth-1);if(curMonth>6)monthsList.push(curMonth);
   var mnNames=['','Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
   document.getElementById('ctS26').textContent='Sumber '+mnNames[monthsList[0]]+'–'+mnNames[monthsList[monthsList.length-1]]+' 2026 per Bulan (Nasional)';
   var thHtml='<th>Sumber</th>';monthsList.forEach(function(mo){thHtml+='<th class="nr">'+mnNames[mo]+(mo===curMonth&&curMonth>6?'*':'')+'</th>';});thHtml+='<th class="nr">Total</th>';
   document.getElementById('thS26').innerHTML=thHtml;
   var monthlyData={};
   for(var mo=1;mo<=6;mo++){var d=SRC26[mo]||{};for(var sk2 in d){if(!monthlyData[sk2])monthlyData[sk2]={};monthlyData[sk2][mo]=d[sk2];}}
+  if(LIVE.sumber&&curMonth-1>6)LIVE.sumber.forEach(function(r){if(!monthlyData[r.sumber])monthlyData[r.sumber]={};monthlyData[r.sumber][curMonth-1]=r.last_month;});
   if(LIVE.sumber&&curMonth>6)LIVE.sumber.forEach(function(r){if(!monthlyData[r.sumber])monthlyData[r.sumber]={};monthlyData[r.sumber][curMonth]=r.this_month;});
   var allSK=Object.keys(monthlyData);
   allSK.sort(function(a,b){var ta=monthsList.reduce(function(s,mo){return s+(monthlyData[a][mo]||0);},0);var tb=monthsList.reduce(function(s,mo){return s+(monthlyData[b][mo]||0);},0);return tb-ta;});
@@ -813,10 +844,8 @@ function bSumber(){
 }
 
 function renderSrcYrTable(){
-  var srcK=Object.keys(SRC_YR),isPct=window._srcMode==='pct';
-  var srcYrCurrent={};srcK.forEach(function(k){srcYrCurrent[k]=SRC_YR[k].slice();});
-  if(LIVE.sumber)LIVE.sumber.forEach(function(r){if(!srcYrCurrent[r.sumber])srcYrCurrent[r.sumber]=SRC_YR['Referensi'].map(function(){return 0;});srcYrCurrent[r.sumber][6]=(srcYrCurrent[r.sumber][6]||0)+r.this_month;});
-  var ytot=YR_TOT.concat([HM[2026].reduce(function(a,b){return a+b;},0)]);
+  var isPct=window._srcMode==='pct';
+  var srcInfo=getSrcYrWithLive(),srcYrCurrent=srcInfo.bySrc,ytot=srcInfo.ytot;
   document.getElementById('tSY').innerHTML=Object.keys(srcYrCurrent).map(function(k){var vals=srcYrCurrent[k];return'<tr><td style="font-weight:600">'+k+'</td>'+vals.map(function(v,i){if(isPct){var tot=ytot[i]||0;if(tot===0)return'<td class="nr">—</td>';var p=(v/tot*100).toFixed(1);var col=p>=30?'#3B6D11':p>=20?'#185FA5':p>=10?'#854F0B':'inherit';return'<td class="nr" style="color:'+col+';font-weight:'+(p>=20?700:400)+'">'+p+'%</td>';}return'<td class="nr">'+v.toLocaleString('id')+'</td>';}).join('')+'</tr>';}).join('');
   document.getElementById('btnSrcMode').textContent=isPct?'Tampilkan angka':'Tampilkan %';
 }
