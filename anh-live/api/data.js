@@ -1,7 +1,9 @@
 // Vercel Serverless Function — proxy ke Google Apps Script
 // File ini di-deploy otomatis oleh Vercel sebagai /api/data
 
-const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwBcULAGLbSa03qqFY48DfoEzMAecViswbSrHskSV8TkiNP3rhOgK2t9kdSR66LBbiP/exec';
+import { DEFAULT_APPS_SCRIPT_URL } from '../lib/staticData.js';
+
+const APPS_SCRIPT_URL = process.env.APPS_SCRIPT_URL || DEFAULT_APPS_SCRIPT_URL;
 
 export default async function handler(req, res) {
   // CORS headers agar dashboard bisa fetch
