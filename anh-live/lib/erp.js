@@ -61,7 +61,11 @@ export async function fetchErpDay(tglKirim) {
     try {
       const res = await fetch(ERP_API_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          Accept: 'application/json, text/plain, */*',
+          'User-Agent': 'Mozilla/5.0 (compatible; ANH-Dashboard-MCP/1.0)',
+        },
         body: `tgl_kirim=${encodeURIComponent(tglKirim)}`,
       });
       if (!res.ok) throw new Error(`ERP HTTP ${res.status}`);

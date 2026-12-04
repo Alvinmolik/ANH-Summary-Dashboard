@@ -996,13 +996,20 @@ async function toolErpOmzetCabang(args = {}) {
   const now = getJakartaNow();
   let bulanBerjalan = null;
   if (now.year === 2026 && now.month === 12) {
-    const live = summarizeBucket(await getLiveMonthBucket(2026, 12, null));
-    bulanBerjalan = {
-      bulan: 'Desember 2026 (berjalan, live ERP)',
-      omzet_rp: live.omzet_total_rp,
-      total_order: live.total_baris_order,
-      rata_rata_transaksi_rp: live.rata_rata_transaksi_order_kambing_rp,
-    };
+    try {
+      const live = summarizeBucket(await getLiveMonthBucket(2026, 12, null));
+      bulanBerjalan = {
+        bulan: 'Desember 2026 (berjalan, live ERP)',
+        omzet_rp: live.omzet_total_rp,
+        total_order: live.total_baris_order,
+        rata_rata_transaksi_rp: live.rata_rata_transaksi_order_kambing_rp,
+      };
+    } catch (e) {
+      bulanBerjalan = {
+        bulan: 'Desember 2026 (live ERP tidak dapat diakses dari server)',
+        error: e.message,
+      };
+    }
   }
 
   const tot25 = ERP_YEAR_2025.omzet_rp;
