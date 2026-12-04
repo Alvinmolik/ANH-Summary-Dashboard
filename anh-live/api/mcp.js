@@ -24,6 +24,25 @@ import {
   YRS,
   YR_TOT,
 } from '../lib/staticData.js';
+import {
+  ERP_YEAR_2025,
+  ERP_MONTHS_2025,
+  ERP_MONTHS_2026_H1_NOV,
+  ERP_CABANG_2026_H1_NOV,
+} from '../lib/erpBaseline.js';
+import {
+  fetchErpDay,
+  fetchErpRange,
+  makeBucket,
+  addRec,
+  mergeBuckets,
+  summarizeBucket,
+  sanitizeDelivery,
+  parseDmy,
+  parseEkor,
+  parseRupiah,
+  parseDateTimeDmy,
+} from '../lib/erp.js';
 
 const APPS_SCRIPT_URL = process.env.APPS_SCRIPT_URL || DEFAULT_APPS_SCRIPT_URL;
 const SUPPORTED_PROTOCOLS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
@@ -793,6 +812,318 @@ async function toolPipelineAndForecast(args = {}) {
   };
 }
 
+// ── ERP Tools (sim.itnh.systems) ─────────────────────────────────────────────
+
+// Ambil bucket bulan yang belum ada di baseline (bulan berjalan) langsung dari ERP.
+// Order dengan tgl_pesan di bulan tsb bisa dikirim s.d. ~45 hari setelahnya.
+async function getLiveMonthBucket(year, month, cabangFilter) {
+  const start = new Date(Date.UTC(year, month - 1, 1));
+  const now = getJakartaNow();
+  const end = new Date(now.dateObj);
+  end.setUTCDate(end.getUTCDate() + 45);
+  const rows = await fetchErpRange(start, end, 15);
+  const b = makeBucket();
+  for (const r of rows) {
+    const p = parseDmy(r.tgl_pesan);
+    if (!p || p.year !== year || p.month !== month) continue;
+    if (cabangFilter && String(r.cabang || '').toUpperCase() !== cabangFilter) continue;
+    addRec(b, r);
+  }
+  return b;
+}
+
+function isInBaseline(year, month) {
+  if (year === 2025) return true;
+  if (year === 2026 && month <= 11) return true;
+  return false;
+}
+
+async function getMonthBucket(year, month, cabangFilter) {
+  if (year === 2025) {
+    if (cabangFilter) return null; // baseline per-cabang hanya tersedia untuk 2026
+    return ERP_MONTHS_2025[month];
+  }
+  if (year === 2026 && month <= 11) {
+    if (cabangFilter) return null;
+    return ERP_MONTHS_2026_H1_NOV[month];
+  }
+  const now = getJakartaNow();
+  if (year > now.year || (year === now.year && month > now.month)) return makeBucket();
+  return getLiveMonthBucket(year, month, cabangFilter);
+}
+
+function resolveCabangKey(q) {
+  if (!q) return null;
+  const norm = normalizeCabangQuery(q);
+  const keys = Object.keys(ERP_CABANG_2026_H1_NOV);
+  return keys.find((k) => k === norm) || keys.find((k) => k.includes(norm)) || norm;
+}
+
+async function toolErpKepatuhanEkor(args = {}) {
+  const now = getJakartaNow();
+  const tahun = args.tahun ? Number(args.tahun) : now.year;
+  const bulan = args.bulan ? Number(args.bulan) : null;
+  const cabang = resolveCabangKey(args.cabang);
+
+  if (cabang) {
+    // Per cabang: baseline Jan–Nov 2026 + live bulan berjalan
+    const base = ERP_CABANG_2026_H1_NOV[cabang];
+    if (!base) {
+      return { found: false, pesan: `Cabang "${args.cabang}" tidak ditemukan di data ERP 2026.`, daftar_cabang: Object.keys(ERP_CABANG_2026_H1_NOV).sort() };
+    }
+    const live = now.year === 2026 && now.month === 12 ? await getLiveMonthBucket(2026, 12, cabang) : null;
+    const merged = mergeBuckets([base, live]);
+    const nasional = mergeBuckets(Object.values(ERP_MONTHS_2026_H1_NOV));
+    return {
+      sumber: 'API ERP sim.itnh.systems (basis tgl_pesan)',
+      cabang,
+      periode: `Jan–${live ? 'Des (berjalan)' : 'Nov'} 2026`,
+      cabang_ini: summarizeBucket(merged),
+      pembanding_nasional_jan_nov_2026: {
+        aqiqah_laki_laki_1_ekor_pct: summarizeBucket(nasional).aqiqah_anak_laki_laki.pesan_1_ekor_pct,
+        rasio_ekor_per_order_berkambing: summarizeBucket(nasional).rasio_ekor_per_order_berkambing,
+        rata_rata_transaksi_order_kambing_rp: summarizeBucket(nasional).rata_rata_transaksi_order_kambing_rp,
+      },
+    };
+  }
+
+  // Nasional
+  const months = bulan ? [bulan] : Array.from({ length: 12 }, (_, i) => i + 1);
+  const buckets = [];
+  const perBulan = [];
+  for (const m of months) {
+    if (tahun === now.year && m > now.month) continue;
+    const b = await getMonthBucket(tahun, m, null);
+    if (!b) continue;
+    buckets.push(b);
+    const s = summarizeBucket(b);
+    perBulan.push({
+      bulan: m,
+      nama_bulan: MONTH_NAMES_FULL[m - 1],
+      sumber: isInBaseline(tahun, m) ? 'baseline_terverifikasi' : 'live_erp',
+      total_order: s.total_baris_order,
+      order_0_ekor_pct: s.order_tanpa_kambing_pct,
+      order_tester: s.order_tester,
+      rasio_ekor_semua_order: s.rasio_ekor_per_semua_order,
+      rasio_ekor_order_berkambing: s.rasio_ekor_per_order_berkambing,
+      aqiqah_L_total: s.aqiqah_anak_laki_laki.total_pesanan,
+      aqiqah_L_1_ekor_pct: s.aqiqah_anak_laki_laki.pesan_1_ekor_pct,
+    });
+  }
+  const total = summarizeBucket(mergeBuckets(buckets));
+
+  // Pembanding tahun sebelumnya (periode bulan yang sama)
+  let pembanding = null;
+  if (tahun === 2026) {
+    const prevBuckets = perBulan.map((p) => ERP_MONTHS_2025[p.bulan]);
+    pembanding = summarizeBucket(mergeBuckets(prevBuckets));
+  }
+
+  // Ranking cabang (hanya untuk 2026, min 30 order aqiqah laki-laki)
+  let rankingCabang;
+  if (tahun === 2026 && !bulan) {
+    const rows = Object.entries(ERP_CABANG_2026_H1_NOV)
+      .filter(([, b]) => b.aqiqah_L.total >= 30)
+      .map(([c, b]) => ({
+        cabang: c,
+        aqiqah_L_total: b.aqiqah_L.total,
+        pesan_1_ekor: b.aqiqah_L.ekor_1,
+        pesan_1_ekor_pct: Number(((b.aqiqah_L.ekor_1 / b.aqiqah_L.total) * 100).toFixed(1)),
+      }))
+      .sort((a, b) => b.pesan_1_ekor_pct - a.pesan_1_ekor_pct);
+    rankingCabang = {
+      catatan: 'Data Jan–Nov 2026, cabang dengan min. 30 order aqiqah anak laki-laki',
+      tertinggi_pesan_1_ekor: rows.slice(0, 10),
+      paling_patuh_2_ekor: rows.slice(-10).reverse(),
+    };
+  }
+
+  return {
+    sumber: 'API ERP sim.itnh.systems (basis tgl_pesan, dedup per nomor_order)',
+    definisi: {
+      rasio_ekor_semua_order: 'Total ekor / semua baris order (termasuk tester & paket tanpa kambing). Ini yang tampil di dashboard.',
+      rasio_ekor_order_berkambing: 'Total ekor / order yang benar-benar berisi kambing.',
+      aqiqah_L_1_ekor_pct: '% order akad AQIQAH dengan gender anak laki-laki yang hanya memesan 1 ekor.',
+    },
+    tahun,
+    bulan: bulan ? MONTH_NAMES_FULL[bulan - 1] : 'semua bulan',
+    ringkasan: total,
+    pembanding_2025_periode_sama: pembanding,
+    per_bulan: perBulan,
+    ranking_cabang: rankingCabang,
+  };
+}
+
+async function toolErpOmzetCabang(args = {}) {
+  const urut = args.urutkan || 'omzet';
+  const rows = Object.entries(ERP_CABANG_2026_H1_NOV).map(([c, b]) => {
+    const s = summarizeBucket(b);
+    return {
+      cabang: c,
+      total_order: s.total_baris_order,
+      order_kambing: s.order_dengan_kambing,
+      total_ekor: s.total_ekor,
+      omzet_rp: s.omzet_total_rp,
+      rata_rata_transaksi_rp: s.rata_rata_transaksi_order_kambing_rp,
+      rasio_ekor_order_berkambing: s.rasio_ekor_per_order_berkambing,
+      aqiqah_L_1_ekor_pct: s.aqiqah_anak_laki_laki.pesan_1_ekor_pct,
+      order_tester: s.order_tester,
+      sla_kirim_tepat_waktu_pct: s.sla_kirim_tepat_waktu_pct,
+      sla_masak_tepat_waktu_pct: s.sla_masak_tepat_waktu_pct,
+    };
+  });
+  const sortKey = {
+    omzet: (r) => -r.omzet_rp,
+    rata_rata_transaksi: (r) => -(r.rata_rata_transaksi_rp || 0),
+    sla_kirim: (r) => (r.sla_kirim_tepat_waktu_pct ?? 999),
+    ekor: (r) => -r.total_ekor,
+  }[urut] || ((r) => -r.omzet_rp);
+  rows.sort((a, b) => sortKey(a) - sortKey(b));
+
+  const omzetBulanan = [];
+  for (let m = 1; m <= 11; m++) {
+    const b26 = ERP_MONTHS_2026_H1_NOV[m];
+    const b25 = ERP_MONTHS_2025[m];
+    omzetBulanan.push({
+      bulan: MONTH_NAMES_FULL[m - 1],
+      omzet_2026_rp: b26.omzet_rp,
+      omzet_2025_rp: b25.omzet_rp,
+      yoy_pct: pctChange(b25.omzet_rp, b26.omzet_rp),
+      rata_rata_transaksi_2026_rp: b26.with_kambing_rows ? Math.round(b26.omzet_kambing_rp / b26.with_kambing_rows) : null,
+      rata_rata_transaksi_2025_rp: b25.with_kambing_rows ? Math.round(b25.omzet_kambing_rp / b25.with_kambing_rows) : null,
+    });
+  }
+  const now = getJakartaNow();
+  let bulanBerjalan = null;
+  if (now.year === 2026 && now.month === 12) {
+    const live = summarizeBucket(await getLiveMonthBucket(2026, 12, null));
+    bulanBerjalan = {
+      bulan: 'Desember 2026 (berjalan, live ERP)',
+      omzet_rp: live.omzet_total_rp,
+      total_order: live.total_baris_order,
+      rata_rata_transaksi_rp: live.rata_rata_transaksi_order_kambing_rp,
+    };
+  }
+
+  const tot25 = ERP_YEAR_2025.omzet_rp;
+  const tot26 = Object.values(ERP_MONTHS_2026_H1_NOV).reduce((s, b) => s + b.omzet_rp, 0);
+  const tot25JanNov = Object.entries(ERP_MONTHS_2025).filter(([m]) => Number(m) <= 11).reduce((s, [, b]) => s + b.omzet_rp, 0);
+
+  return {
+    sumber: 'API ERP sim.itnh.systems — nilai dari field total_transaksi (basis tgl_pesan)',
+    omzet_ringkas: {
+      omzet_2025_full_rp: tot25,
+      omzet_2025_jan_nov_rp: tot25JanNov,
+      omzet_2026_jan_nov_rp: tot26,
+      yoy_jan_nov_pct: pctChange(tot25JanNov, tot26),
+    },
+    bulan_berjalan: bulanBerjalan,
+    omzet_bulanan_2026_vs_2025: omzetBulanan,
+    urutan_cabang_berdasarkan: urut,
+    cabang_jan_nov_2026: args.limit ? rows.slice(0, Number(args.limit)) : rows,
+  };
+}
+
+function jakartaDateFromInput(s) {
+  if (!s) return getJakartaNow().dateObj;
+  const t = String(s).trim();
+  let m = t.match(/^(\d{1,2})-(\d{1,2})-(\d{4})$/);
+  if (m) return new Date(Date.UTC(Number(m[3]), Number(m[2]) - 1, Number(m[1])));
+  m = t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if (m) return new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  throw new Error(`Format tanggal tidak dikenali: "${s}". Gunakan dd-mm-yyyy atau yyyy-mm-dd.`);
+}
+
+async function toolErpOperasional(args = {}) {
+  const start = jakartaDateFromInput(args.tanggal_mulai);
+  const end = args.tanggal_akhir ? jakartaDateFromInput(args.tanggal_akhir) : new Date(start);
+  const days = Math.round((end - start) / 86400000) + 1;
+  if (days < 1) throw new Error('tanggal_akhir harus >= tanggal_mulai');
+  if (days > 31) throw new Error('Rentang maksimal 31 hari per panggilan.');
+  const cabang = args.cabang ? resolveCabangKey(args.cabang) : null;
+
+  let rows = await fetchErpRange(start, end, 12);
+  if (cabang) rows = rows.filter((r) => String(r.cabang || '').toUpperCase() === cabang);
+
+  const bucket = makeBucket();
+  const perDapur = {};
+  const perKurir = {};
+  const perCs = {};
+  const perCabang = {};
+  const telatKirim = [];
+  const kodeTotal = {};
+
+  const bump = (map, key, r, ekor, rp) => {
+    const k = key || '(kosong)';
+    if (!map[k]) map[k] = { order: 0, ekor: 0, omzet_rp: 0, sla_cek: 0, sla_tepat: 0, telat_menit_total: 0 };
+    const o = map[k];
+    o.order++;
+    o.ekor += ekor;
+    o.omzet_rp += rp;
+    const t1 = parseDateTimeDmy(r.target_tgl_jam_kirim);
+    const t2 = parseDateTimeDmy(r.tgl_jam_ds_menyerahkan_masakan);
+    if (t1 && t2) {
+      o.sla_cek++;
+      if (t2 <= t1) o.sla_tepat++;
+      else o.telat_menit_total += Math.round((t2 - t1) / 60000);
+    }
+  };
+
+  for (const r of rows) {
+    addRec(bucket, r);
+    const ekor = parseEkor(r.kode_kambing);
+    const rp = parseRupiah(r.total_transaksi);
+    bump(perDapur, r.dapur_masak, r, ekor, rp);
+    bump(perKurir, r.nama_ds, r, ekor, rp);
+    bump(perCs, r.admin, r, ekor, rp);
+    bump(perCabang, r.cabang, r, ekor, rp);
+    for (const m of String(r.kode_kambing || '').matchAll(/([A-Z]+)\s*\/\s*(\d+)/gi)) {
+      const code = m[1].toUpperCase();
+      kodeTotal[code] = (kodeTotal[code] || 0) + Number(m[2]);
+    }
+    const s = sanitizeDelivery(r);
+    if (s.telat_kirim_menit !== null && s.telat_kirim_menit > 0) telatKirim.push(s);
+  }
+
+  const finalize = (map, limit = 25) =>
+    Object.entries(map)
+      .map(([nama, o]) => ({
+        nama,
+        order: o.order,
+        ekor: o.ekor,
+        omzet_rp: o.omzet_rp,
+        sla_kirim_tepat_waktu_pct: o.sla_cek ? Number(((o.sla_tepat / o.sla_cek) * 100).toFixed(1)) : null,
+        rata_rata_telat_menit_jika_telat: o.sla_cek - o.sla_tepat > 0 ? Math.round(o.telat_menit_total / (o.sla_cek - o.sla_tepat)) : 0,
+      }))
+      .sort((a, b) => b.order - a.order)
+      .slice(0, limit);
+
+  telatKirim.sort((a, b) => b.telat_kirim_menit - a.telat_kirim_menit);
+
+  const result = {
+    sumber: 'API ERP sim.itnh.systems (basis tgl_kirim)',
+    catatan_privasi: 'Nama customer, nomor HP, alamat, nama & tanggal lahir anak sengaja tidak ditampilkan.',
+    periode_kirim: days === 1 ? fmtLong(start) : `${fmtLong(start)} s.d. ${fmtLong(end)}`,
+    cabang: cabang || 'Semua cabang',
+    ringkasan: summarizeBucket(bucket),
+    komposisi_kode_kambing: kodeTotal,
+    per_cabang: finalize(perCabang, 60),
+    per_dapur_masak: finalize(perDapur),
+    per_kurir_ds: finalize(perKurir),
+    per_admin_cs: finalize(perCs),
+    top_20_pengiriman_paling_telat: telatKirim.slice(0, 20),
+  };
+  if (args.tampilkan_detail_order) {
+    result.detail_order = rows.slice(0, 300).map(sanitizeDelivery);
+    if (rows.length > 300) result.detail_order_terpotong = `Hanya 300 dari ${rows.length} order ditampilkan.`;
+  }
+  return result;
+}
+
+function fmtLong(d) {
+  return `${d.getUTCDate()} ${MONTH_NAMES_FULL[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+}
+
 // ── MCP Tool Definitions ─────────────────────────────────────────────────────
 
 const TOOLS = [
@@ -980,6 +1311,106 @@ const TOOLS = [
       openWorldHint: false,
     },
     handler: toolPipelineAndForecast,
+  },
+  {
+    name: 'get_erp_kepatuhan_ekor',
+    description:
+      'Analisa kepatuhan aqiqah 2 ekor anak laki-laki (persentase anak laki-laki yang hanya pesan 1 ekor vs 2 ekor), pemisahan order 0-ekor (Tester/Berkat) vs order berkambing, dan rasio ekor/pesanan dari API ERP sim.itnh.systems (2025 vs 2026 per bulan & per cabang).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        tahun: {
+          type: 'integer',
+          minimum: 2025,
+          maximum: 2026,
+          description: 'Opsional: tahun fokus (2025 atau 2026). Default: tahun berjalan.',
+        },
+        bulan: {
+          type: 'integer',
+          minimum: 1,
+          maximum: 12,
+          description: 'Opsional: filter nomor bulan (1–12).',
+        },
+        cabang: {
+          type: 'string',
+          description: 'Opsional: nama cabang untuk melihat kepatuhan 2 ekor & rasio order cabang tersebut di 2026.',
+        },
+      },
+      additionalProperties: false,
+    },
+    annotations: {
+      title: 'Kepatuhan 2 Ekor & Order Tester (ERP)',
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    handler: toolErpKepatuhanEkor,
+  },
+  {
+    name: 'get_erp_omzet_cabang',
+    description:
+      'Ambil data omzet Rupiah (total_transaksi), rata-rata nilai transaksi (AOV), dan SLA tepat waktu masak/kirim dari API ERP sim.itnh.systems untuk 2025 vs 2026 per bulan dan per cabang.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        urutkan: {
+          type: 'string',
+          enum: ['omzet', 'rata_rata_transaksi', 'sla_kirim', 'ekor'],
+          description: 'Opsional: urutan ranking cabang ("omzet" default, "rata_rata_transaksi", "sla_kirim", atau "ekor").',
+        },
+        limit: {
+          type: 'integer',
+          minimum: 1,
+          maximum: 60,
+          description: 'Opsional: batasi jumlah cabang yang ditampilkan.',
+        },
+      },
+      additionalProperties: false,
+    },
+    annotations: {
+      title: 'Omzet Rupiah, AOV & SLA Cabang (ERP)',
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    handler: toolErpOmzetCabang,
+  },
+  {
+    name: 'get_erp_operasional',
+    description:
+      'Tarik data operasional live dari API ERP sim.itnh.systems berdasarkan tanggal kirim (maks 31 hari): performa dapur masak, kurir DS (termasuk daftar pengiriman paling telat), produktivitas admin CS, komposisi kode kambing, dan omzet periode tersebut (tanpa PII customer).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        tanggal_mulai: {
+          type: 'string',
+          description: 'Opsional: tanggal kirim awal (format dd-mm-yyyy atau yyyy-mm-dd). Default: hari ini.',
+        },
+        tanggal_akhir: {
+          type: 'string',
+          description: 'Opsional: tanggal kirim akhir (maks 31 hari dari tanggal_mulai). Default: sama dengan tanggal_mulai.',
+        },
+        cabang: {
+          type: 'string',
+          description: 'Opsional: filter satu cabang tertentu.',
+        },
+        tampilkan_detail_order: {
+          type: 'boolean',
+          description: 'Opsional: jika true, sertakan daftar order (tanpa nama/HP/alamat customer) maks 300 baris.',
+        },
+      },
+      additionalProperties: false,
+    },
+    annotations: {
+      title: 'Operasional Harian Dapur, Kurir & CS (ERP)',
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    handler: toolErpOperasional,
   },
 ];
 
