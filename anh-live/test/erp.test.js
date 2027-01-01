@@ -29,11 +29,11 @@ test('hanya angka gabungan, tanpa data pelanggan', async () => {
   assert.equal(a.karakter[2027].parse_errors, 1);
 });
 
-test('dipisah per tahun pesan, hari ini tidak dihitung', async () => {
+test('dipisah per tahun pesan, hari ini ikut dihitung', async () => {
   const B = { '2027-01': await ambilBulan('2027-01', { fetchFn: palsu(ISI) }) };
   const s27 = globalThis.ERP.susun(2027, { y: 2027, m: 1, d: 3 }, B), s26 = globalThis.ERP.susun(2026, { y: 2027, m: 1, d: 3 }, B);
-  assert.equal(s27.summary.this_month, 1);
-  assert.deepEqual(s27.kambing.this_month, { B: 1, JB: 2 });
+  assert.equal(s27.summary.this_month, 2);
+  assert.deepEqual(s27.kambing.this_month, { B: 2, JB: 4 });
   assert.deepEqual(s27.sumber_bulanan, { 1: { TikTok: 1, Instagram: 1 } });
   assert.deepEqual(s27.pipeline.table, [{ bulan_kirim: 1, total_lintas_bulan: 1 }]);
   assert.deepEqual(s26.daily.daily, [{ date: '2026-12-20', count: 1 }]);

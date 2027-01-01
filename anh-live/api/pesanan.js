@@ -28,7 +28,7 @@ export default async function handler(req, res) {
     const lama = kirim < geser(ini, -1);
     res.setHeader('Cache-Control', lama
       ? 's-maxage=86400, stale-while-revalidate=2592000'
-      : 's-maxage=10800, stale-while-revalidate=604800');
+      : 's-maxage=1800, stale-while-revalidate=3600');
     return res.status(200).json({ ok: true, kirim, data, generated_at: new Date().toISOString() });
   } catch (e) {
     console.error('pesanan', kirim, e.message);
