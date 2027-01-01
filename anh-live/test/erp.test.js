@@ -33,6 +33,8 @@ test('dipisah per tahun pesan, hari ini ikut dihitung', async () => {
   const B = { '2027-01': await ambilBulan('2027-01', { fetchFn: palsu(ISI) }) };
   const s27 = globalThis.ERP.susun(2027, { y: 2027, m: 1, d: 3 }, B), s26 = globalThis.ERP.susun(2026, { y: 2027, m: 1, d: 3 }, B);
   assert.equal(s27.summary.this_month, 2);
+  assert.equal(s27.summary.last_month_same_day, 0);
+  assert.equal(globalThis.ERP.susun(2027, { y: 2027, m: 1, d: 20 }, B).summary.last_month_same_day, 1);
   assert.deepEqual(s27.kambing.this_month, { B: 2, JB: 4 });
   assert.deepEqual(s27.sumber_bulanan, { 1: { TikTok: 1, Instagram: 1 } });
   assert.deepEqual(s27.pipeline.table, [{ bulan_kirim: 1, total_lintas_bulan: 1 }]);
@@ -43,7 +45,8 @@ test('dipisah per tahun pesan, hari ini ikut dihitung', async () => {
 test('bulan kirim melewati akhir tahun', () => {
   const b = globalThis.ERP.bulanKirim(2026, { y: 2027, m: 1, d: 1 });
   assert.equal(b[0], '2026-01'); assert.equal(b.at(-1), '2027-03');
-  assert.deepEqual(globalThis.ERP.bulanKirim(2027, { y: 2027, m: 1, d: 1 }), ['2027-01', '2027-02', '2027-03', '2027-04']);
+  assert.deepEqual(globalThis.ERP.bulanKirim(2027, { y: 2027, m: 1, d: 1 }), ['2026-12', '2027-01', '2027-02', '2027-03', '2027-04']);
+  assert.deepEqual(globalThis.ERP.bulanKirim(2027, { y: 2027, m: 2, d: 1 })[0], '2027-01');
 });
 
 test('jawaban tidak utuh dianggap gagal, bukan nol', async () => {
