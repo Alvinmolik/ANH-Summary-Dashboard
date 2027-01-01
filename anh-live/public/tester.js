@@ -5,7 +5,7 @@
 (function () {
   var BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
   var BIRU = '#378ADD', ORANYE = '#BA7517';
-  var semua = null, charts = [], dipilih = false;
+  var semua = null, charts = [], dipilih = false, perluMuat = true, SIMPAN = 'tester-terbaru';
 
   function id(x) { return document.getElementById(x); }
   function angka(n) { return n.toLocaleString('id'); }
@@ -46,12 +46,12 @@
   }
 
   function tampil() {
-    if (semua) return gambar();
+    if (semua) { gambar(); if (perluMuat) ambilTerbaru(); return; }
     fetch('tester-data.json').then(function (r) {
       if (!r.ok) throw new Error(r.status);
       return r.json();
     }).then(function (d) {
-      pakai(d);
+      pakai(gabung(d, tersimpan()));
       ambilTerbaru();
     }).catch(function () {
       id('testerMet').innerHTML = '<div class="ms dn">Data tester belum bisa dimuat. Coba muat ulang halaman.</div>';
@@ -68,16 +68,30 @@
     gambar();
   }
 
-  // Bisa makan waktu beberapa menit kalau cache kosong, jadi angka yang tersimpan tampil lebih dulu.
+  // Bulan di `baru` menimpa `lama`, kecuali kalau `baru` lebih tua.
+  function gabung(lama, baru) {
+    if (!baru || baru.per_tanggal < lama.per_tanggal) return lama;
+    var m = {};
+    lama.bulan.concat(baru.bulan).forEach(function (r) { m[r.bulan] = r; });
+    return { per_tanggal: baru.per_tanggal, bulan: Object.keys(m).sort().map(function (k) { return m[k]; }) };
+  }
+
+  // Hasil terakhir disimpan di perangkat, supaya kunjungan berikutnya tidak mulai dari angka lama.
+  function tersimpan() {
+    try { var d = JSON.parse(localStorage.getItem(SIMPAN)); return d && Array.isArray(d.bulan) ? d : null; } catch (e) { return null; }
+  }
+
+  // Bisa lebih dari satu menit kalau cache kosong, jadi angka yang tersimpan tampil lebih dulu.
+  // Kalau gagal, dicoba lagi saat tab dibuka berikutnya.
   function ambilTerbaru() {
-    var info = id('testerInfo'), dasar = info.textContent;
-    info.textContent = dasar + ' · memuat data terbaru...';
+    var info = id('testerInfo'), dasar = 'Data pesanan ERP sampai ' + tanggal(semua.per_tanggal);
+    perluMuat = false;
+    info.textContent = dasar + ' · memuat data terbaru, bisa 1-2 menit...';
     fetch('/api/tester').then(function (r) { return r.json(); }).then(function (d) {
       if (!d.ok) throw new Error(d.error);
-      var m = {};
-      semua.bulan.concat(d.bulan).forEach(function (r) { m[r.bulan] = r; });
-      pakai({ per_tanggal: d.per_tanggal, bulan: Object.keys(m).sort().map(function (k) { return m[k]; }) });
-    }).catch(function () { info.textContent = dasar + ' · data terbaru belum bisa dimuat'; });
+      try { localStorage.setItem(SIMPAN, JSON.stringify(d)); } catch (e) { /* penyimpanan dimatikan */ }
+      pakai(gabung(semua, d));
+    }).catch(function () { perluMuat = true; info.textContent = dasar + ' · data terbaru belum bisa dimuat'; });
   }
 
   function gambar() {
