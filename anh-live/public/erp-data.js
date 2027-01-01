@@ -34,7 +34,7 @@
 
   function susun(y,now,bulan){
     bulan=bulan||BULAN;
-    var thn=String(y),per={},lalu=0,blnLalu=now.m===1?(now.y-1)+'-12-':now.y+'-'+p2(now.m-1)+'-',ekor={},paket={},sumB={},sumC={},kec={},wk={by_cabang:{},totals:{}},pip=[];
+    var thn=String(y),per={},lalu=0,ekorLalu=0,blnLalu=now.m===1?(now.y-1)+'-12-':now.y+'-'+p2(now.m-1)+'-',ekor={},paket={},sumB={},sumC={},kec={},wk={by_cabang:{},totals:{}},pip=[];
     var kar={total_rows:0,total_with_birth:0,parse_errors:0,age_buckets:{},age_daily:{},hari_pesan:{},hari_kirim:{}};
     Object.keys(bulan).sort().forEach(function(b){
       var a=bulan[b],k,c;
@@ -44,7 +44,10 @@
         if(k.indexOf(blnLalu)===0&&+k.slice(8)<=now.d)lalu+=n;
         if(w.y===y){add(wk.totals,{[w.k]:n});for(c in a.hari[k])add(wk.by_cabang[c]=wk.by_cabang[c]||{},{[w.k]:a.hari[k][c]});}
       }
-      for(k in a.kambing)if(k.slice(0,4)===thn)add(ekor[k]=ekor[k]||{},a.kambing[k]);
+      for(k in a.kambing){
+        if(k.slice(0,4)===thn)add(ekor[k]=ekor[k]||{},a.kambing[k]);
+        if(k.indexOf(blnLalu)===0&&+k.slice(8)<=now.d)ekorLalu+=jml(a.kambing[k]);
+      }
       for(k in a.paket)if(k.slice(0,4)===thn)add(paket[+k.slice(5)]=paket[+k.slice(5)]||{},a.paket[k]);
       for(k in a.sumber)if(k.slice(0,4)===thn)for(c in a.sumber[k]){add(sumB[+k.slice(5)]=sumB[+k.slice(5)]||{},a.sumber[k][c]);add(sumC[c]=sumC[c]||{},a.sumber[k][c]);}
       for(c in a.kecamatan[thn]||{})add(kec[c]=kec[c]||{},a.kecamatan[thn][c]);
@@ -62,7 +65,7 @@
     return{
       daily:{daily:tgl.map(function(d){return{date:d,count:per[d]};})},
       summary:berjalan?{this_month:bln(ini),day_of_month:now.d,
-        last_month_same_day:lalu}:null,
+        last_month_same_day:lalu,ekor_last_month_same_day:ekorLalu}:null,
       weekly:wk,
       pipeline:{table:pip},
       paket:{monthly_all:paket},

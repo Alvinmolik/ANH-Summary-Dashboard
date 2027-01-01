@@ -35,6 +35,8 @@ test('dipisah per tahun pesan, hari ini ikut dihitung', async () => {
   assert.equal(s27.summary.this_month, 2);
   assert.equal(s27.summary.last_month_same_day, 0);
   assert.equal(globalThis.ERP.susun(2027, { y: 2027, m: 1, d: 20 }, B).summary.last_month_same_day, 1);
+  assert.equal(globalThis.ERP.susun(2027, { y: 2027, m: 1, d: 20 }, B).summary.ekor_last_month_same_day, 3);
+  assert.equal(s27.summary.ekor_last_month_same_day, 0);
   assert.deepEqual(s27.kambing.this_month, { B: 2, JB: 4 });
   assert.deepEqual(s27.sumber_bulanan, { 1: { TikTok: 1, Instagram: 1 } });
   assert.deepEqual(s27.pipeline.table, [{ bulan_kirim: 1, total_lintas_bulan: 1 }]);
