@@ -1,10 +1,11 @@
 // Tab Tester: jumlah peminta tester per bulan dan berapa yang akhirnya pesan.
 // Berdiri sendiri: menambah tombol tab dan isinya, lalu memakai SS() dan gaya dari index.html.
-// Sumber angka: tester-data.json (gabungan per bulan, tanpa data pelanggan).
+// Sumber angka: tester-data.json (bulan lama, tetap) lalu ditimpa /api/tester (Des 2026 ke depan).
+// Keduanya hanya jumlah per bulan, tanpa data pelanggan.
 (function () {
   var BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
   var BIRU = '#378ADD', ORANYE = '#BA7517';
-  var semua = null, charts = [];
+  var semua = null, charts = [], dipilih = false;
 
   function id(x) { return document.getElementById(x); }
   function angka(n) { return n.toLocaleString('id'); }
@@ -41,7 +42,7 @@
       '<li>Tiap orang dihitung sekali, di bulan tester pertamanya. Tester yang menempel di pesanan kambing tidak dihitung.</li>' +
       '<li>Persentase bulan terbaru masih bisa naik, karena sebagian orang baru pesan beberapa minggu kemudian.</li></ul></div>';
     document.querySelector('.app').appendChild(sec);
-    id('selTester').onchange = gambar;
+    id('selTester').onchange = function () { dipilih = true; gambar(); };
   }
 
   function tampil() {
@@ -50,15 +51,33 @@
       if (!r.ok) throw new Error(r.status);
       return r.json();
     }).then(function (d) {
-      semua = d;
-      var th = {};
-      d.bulan.forEach(function (r) { th[r.bulan.slice(0, 4)] = 1; });
-      id('selTester').innerHTML = Object.keys(th).sort().reverse().map(function (t) { return '<option>' + t + '</option>'; }).join('');
-      id('testerInfo').textContent = 'Data pesanan ERP sampai ' + tanggal(d.per_tanggal);
-      gambar();
+      pakai(d);
+      ambilTerbaru();
     }).catch(function () {
       id('testerMet').innerHTML = '<div class="ms dn">Data tester belum bisa dimuat. Coba muat ulang halaman.</div>';
     });
+  }
+
+  function pakai(d) {
+    semua = d;
+    var th = {}, sel = id('selTester'), lama = sel.value;
+    d.bulan.forEach(function (r) { th[r.bulan.slice(0, 4)] = 1; });
+    sel.innerHTML = Object.keys(th).sort().reverse().map(function (t) { return '<option>' + t + '</option>'; }).join('');
+    if (dipilih) sel.value = lama;
+    id('testerInfo').textContent = 'Data pesanan ERP sampai ' + tanggal(d.per_tanggal);
+    gambar();
+  }
+
+  // Bisa makan waktu beberapa menit kalau cache kosong, jadi angka yang tersimpan tampil lebih dulu.
+  function ambilTerbaru() {
+    var info = id('testerInfo'), dasar = info.textContent;
+    info.textContent = dasar + ' · memuat data terbaru...';
+    fetch('/api/tester').then(function (r) { return r.json(); }).then(function (d) {
+      if (!d.ok) throw new Error(d.error);
+      var m = {};
+      semua.bulan.concat(d.bulan).forEach(function (r) { m[r.bulan] = r; });
+      pakai({ per_tanggal: d.per_tanggal, bulan: Object.keys(m).sort().map(function (k) { return m[k]; }) });
+    }).catch(function () { info.textContent = dasar + ' · data terbaru belum bisa dimuat'; });
   }
 
   function gambar() {
@@ -69,7 +88,7 @@
       kartu('Orang minta tester', angka(org), 'satu orang dihitung sekali') +
       kartu('Akhirnya pesan', angka(psn), 'dari ' + angka(org) + ' orang') +
       kartu('Persentase', persen(psn, org), 'minta tester lalu pesan') +
-      kartu(namaBulan(akhir.bulan), persen(akhir.pesan, akhir.orang), angka(akhir.pesan) + ' dari ' + angka(akhir.orang) + ' orang' + (akhir === semua.bulan[semua.bulan.length - 1] ? ', masih bisa naik' : ''));
+      kartu(namaBulan(akhir.bulan), persen(akhir.pesan, akhir.orang), angka(akhir.pesan) + ' dari ' + angka(akhir.orang) + ' orang' + (semua.bulan.indexOf(akhir) >= semua.bulan.length - 2 ? ', masih bisa naik' : ''));
     id('tTester').innerHTML = rows.map(function (r) {
       return '<tr><td>' + namaBulan(r.bulan) + '</td><td class="nr">' + angka(r.permintaan) + '</td><td class="nr">' + angka(r.orang) + '</td><td class="nr">' + angka(r.pesan) + '</td><td class="nr">' + persen(r.pesan, r.orang) + '</td></tr>';
     }).join('');
