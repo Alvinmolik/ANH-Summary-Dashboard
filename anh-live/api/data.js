@@ -18,11 +18,9 @@ export default async function handler(req, res) {
 
   const type = req.query.type || 'summary';
   const days = req.query.days || '30';
-  // Tahun lalu dibaca lewat ?tahun=2026 (Apps Script v8+; versi lama mengabaikannya)
-  const tahun = /^20\d{2}$/.test(req.query.tahun || '') ? `&tahun=${req.query.tahun}` : '';
 
   try {
-    const url = `${APPS_SCRIPT_URL}?type=${type}&days=${days}${tahun}`;
+    const url = `${APPS_SCRIPT_URL}?type=${type}&days=${days}`;
     const response = await fetch(url, {
       method: 'GET',
       headers: { 'Accept': 'application/json' },
