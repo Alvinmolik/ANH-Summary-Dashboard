@@ -59,6 +59,7 @@ export function susunPesanan(rows, { dari, sampai }) {
 // Hari di dalam rentang `baru` diganti seluruhnya, hari sebelumnya dipertahankan.
 export function gabungPesanan(lama, baru) {
   if (!lama) return baru;
+  if (baru.sampai < lama.sampai) throw new Error(`Periode ${baru.dari} s.d. ${baru.sampai} lebih lama dari data yang sudah ada`);
   if (tambahHari(lama.sampai, 1) < baru.dari) throw new Error(`Ada celah data pesanan antara ${lama.sampai} dan ${baru.dari}`);
   const o = { ...baru, dari: lama.dari < baru.dari ? lama.dari : baru.dari };
   for (const k of ['harian', 'testerTerima']) {

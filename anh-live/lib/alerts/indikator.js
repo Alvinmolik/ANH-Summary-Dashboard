@@ -240,7 +240,7 @@ export const INDIKATOR = [
   belum('C4', 'Tugas prioritas lewat deadline', TIM, 'Belum ada sistem tugas yang terhubung.'),
   belum('C5', 'Beban melampaui kapasitas', TIM, 'Jumlah pesanan ada, tetapi kapasitas dapur dan admin per cabang belum pernah diukur.'),
   siap('C6', 'Komplain serupa berulang', TIM, 'komplain', 'komplain', 1, {
-    kesiapan: 'menunggu_kolom', kurang: 'Log komplain ada, tetapi sebagian baris berlabel KOMPLAIN berisi pujian dan kolom kategori belum ada. Dimatikan sampai QC mengisi kategori.',
+    kesiapan: 'menunggu_kolom', kurang: 'Log komplain belum punya kolom kategori yang sudah diperiksa. Dimatikan sampai kategorinya diisi.',
     rumus: 'Jumlah komplain dengan kategori sama di satu cabang dalam 28 hari.',
     nilai(ctx, k) {
       const w = [0, 1].map((i) => jendela(ctx.kom.sampai, k.hari, i * k.hari)), H = ctx.kom.harian[ctx.cab];
