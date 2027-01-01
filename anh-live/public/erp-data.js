@@ -50,17 +50,16 @@
       if(kr)for(k in kar){if(typeof kar[k]==='number')kar[k]+=kr[k];else add(kar[k],kr[k]);}
     });
     wk.weeks=Object.keys(wk.totals).sort();
-    var ini=thn+'-'+p2(now.m)+'-',hariIni=ini+p2(now.d),berjalan=y===now.y;
-    // Hari ini belum selesai, jadi bulan berjalan dihitung sampai kemarin
-    var tgl=Object.keys(per).sort().filter(function(d){return!berjalan||d<hariIni;});
+    var ini=thn+'-'+p2(now.m)+'-',berjalan=y===now.y;
+    var tgl=Object.keys(per).sort();
     var bulanan={};
-    Object.keys(ekor).forEach(function(d){if(!berjalan||d<hariIni)add(bulanan[+d.slice(5,7)]=bulanan[+d.slice(5,7)]||{},ekor[d]);});
+    Object.keys(ekor).forEach(function(d){add(bulanan[+d.slice(5,7)]=bulanan[+d.slice(5,7)]||{},ekor[d]);});
     function urut(o){return Object.keys(o).sort(function(a,b){return o[b]-o[a];});}
     function bln(pre){return tgl.reduce(function(s,d){return d.indexOf(pre)===0?s+per[d]:s;},0);}
     return{
       daily:{daily:tgl.map(function(d){return{date:d,count:per[d]};})},
-      summary:berjalan?{this_month:bln(ini),day_of_month:now.d-1,
-        last_month_same_day:tgl.reduce(function(s,d){return+d.slice(5,7)===now.m-1&&+d.slice(8)<now.d?s+per[d]:s;},0)}:null,
+      summary:berjalan?{this_month:bln(ini),day_of_month:now.d,
+        last_month_same_day:tgl.reduce(function(s,d){return+d.slice(5,7)===now.m-1&&+d.slice(8)<=now.d?s+per[d]:s;},0)}:null,
       weekly:wk,
       pipeline:{table:pip},
       paket:{monthly_all:paket},
