@@ -709,9 +709,8 @@ function bUtama(){
   var liveExtra='',dom;
   if(Y===CY&&liveSumm&&liveSumm.this_month!==undefined){
     dom=liveSumm.day_of_month;
-    var lmsd=liveSumm.last_month_same_day||0;
-    var pmY=NOW.m===1?CY-1:CY,pmM=NOW.m===1?12:NOW.m-1;
-    if(!lmsd)dailyRows(pmY).forEach(function(d){if(+d.date.substr(5,2)===pmM&&+d.date.substr(8,2)<=dom)lmsd+=d.count;});
+    var lmsd=liveSumm.last_month_same_day;
+    var pmM=NOW.m===1?12:NOW.m-1;
     var diff=liveSumm.this_month-lmsd;
     var pctChg=lmsd>0?Math.round(diff/lmsd*100):0;
     var monthBerjalan=BLN[NOW.m-1],monthLalu=BLN[pmM-1];

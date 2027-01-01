@@ -8,7 +8,9 @@
 
   // Pesanan tahun y dikirim mulai Januari y sampai beberapa bulan sesudahnya
   function bulanKirim(y,now){
-    var akhir=Math.min(12+DEPAN,(now.y-y)*12+now.m+DEPAN),r=[];
+    var akhir=Math.min(12+DEPAN,(now.y-y)*12+now.m+DEPAN);
+    // Di Januari, pembanding bulan lalu butuh pesanan Desember tahun sebelumnya
+    var r=y===now.y&&now.m===1?[(y-1)+'-12']:[];
     for(var i=1;i<=akhir;i++)r.push((y+Math.floor((i-1)/12))+'-'+p2((i-1)%12+1));
     return r;
   }
@@ -32,13 +34,14 @@
 
   function susun(y,now,bulan){
     bulan=bulan||BULAN;
-    var thn=String(y),per={},ekor={},paket={},sumB={},sumC={},kec={},wk={by_cabang:{},totals:{}},pip=[];
+    var thn=String(y),per={},lalu=0,blnLalu=now.m===1?(now.y-1)+'-12-':now.y+'-'+p2(now.m-1)+'-',ekor={},paket={},sumB={},sumC={},kec={},wk={by_cabang:{},totals:{}},pip=[];
     var kar={total_rows:0,total_with_birth:0,parse_errors:0,age_buckets:{},age_daily:{},hari_pesan:{},hari_kirim:{}};
     Object.keys(bulan).sort().forEach(function(b){
       var a=bulan[b],k,c;
       for(k in a.hari){
         var n=jml(a.hari[k]),w=isoOf(k);
         if(k.slice(0,4)===thn)per[k]=(per[k]||0)+n;
+        if(k.indexOf(blnLalu)===0&&+k.slice(8)<=now.d)lalu+=n;
         if(w.y===y){add(wk.totals,{[w.k]:n});for(c in a.hari[k])add(wk.by_cabang[c]=wk.by_cabang[c]||{},{[w.k]:a.hari[k][c]});}
       }
       for(k in a.kambing)if(k.slice(0,4)===thn)add(ekor[k]=ekor[k]||{},a.kambing[k]);
@@ -59,7 +62,7 @@
     return{
       daily:{daily:tgl.map(function(d){return{date:d,count:per[d]};})},
       summary:berjalan?{this_month:bln(ini),day_of_month:now.d,
-        last_month_same_day:tgl.reduce(function(s,d){return+d.slice(5,7)===now.m-1&&+d.slice(8)<=now.d?s+per[d]:s;},0)}:null,
+        last_month_same_day:lalu}:null,
       weekly:wk,
       pipeline:{table:pip},
       paket:{monthly_all:paket},
