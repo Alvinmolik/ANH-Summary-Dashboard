@@ -1,0 +1,17 @@
+{
+  "per_tanggal": "2026-12-31",
+  "bulan": [
+    {"bulan": "2026-01", "permintaan": 53, "orang": 44, "pesan": 28},
+    {"bulan": "2026-02", "permintaan": 41, "orang": 34, "pesan": 18},
+    {"bulan": "2026-03", "permintaan": 32, "orang": 24, "pesan": 10},
+    {"bulan": "2026-04", "permintaan": 67, "orang": 48, "pesan": 28},
+    {"bulan": "2026-05", "permintaan": 60, "orang": 45, "pesan": 29},
+    {"bulan": "2026-06", "permintaan": 59, "orang": 43, "pesan": 25},
+    {"bulan": "2026-07", "permintaan": 76, "orang": 64, "pesan": 36},
+    {"bulan": "2026-08", "permintaan": 104, "orang": 83, "pesan": 38},
+    {"bulan": "2026-09", "permintaan": 99, "orang": 76, "pesan": 36},
+    {"bulan": "2026-10", "permintaan": 78, "orang": 56, "pesan": 30},
+    {"bulan": "2026-11", "permintaan": 176, "orang": 154, "pesan": 76},
+    {"bulan": "2026-12", "permintaan": 278, "orang": 246, "pesan": 113}
+  ]
+}
