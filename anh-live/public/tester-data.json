@@ -1,5 +1,5 @@
 {
-  "per_tanggal": "2026-12-31",
+  "per_tanggal": "2027-01-01",
   "bulan": [
     {"bulan": "2026-01", "permintaan": 53, "orang": 44, "pesan": 28},
     {"bulan": "2026-02", "permintaan": 41, "orang": 34, "pesan": 18},
@@ -12,6 +12,7 @@
     {"bulan": "2026-09", "permintaan": 99, "orang": 76, "pesan": 36},
     {"bulan": "2026-10", "permintaan": 78, "orang": 56, "pesan": 30},
     {"bulan": "2026-11", "permintaan": 176, "orang": 154, "pesan": 76},
-    {"bulan": "2026-12", "permintaan": 278, "orang": 246, "pesan": 113}
+    {"bulan": "2026-12", "permintaan": 270, "orang": 243, "pesan": 109},
+    {"bulan": "2027-01", "permintaan": 3, "orang": 2, "pesan": 0}
   ]
 }
