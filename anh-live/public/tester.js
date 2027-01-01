@@ -19,7 +19,8 @@
     btn.className = 'nb';
     btn.textContent = '🍱 Tester';
     btn.onclick = function () { SS('tester', btn); tampil(); };
-    document.querySelector('.nav-g').appendChild(btn);
+    var nav = document.querySelector('.nav-g');
+    nav.insertBefore(btn, nav.children[2] || null); // urutan ketiga
 
     var sec = document.createElement('div');
     sec.className = 'sec';
