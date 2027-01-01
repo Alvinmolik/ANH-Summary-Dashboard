@@ -132,7 +132,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 <div class="app">
 
 <div class="topbar">
-  <div><h1>Dashboard Marketing Aqiqah Nurul Hayat</h1><p>53 cabang aktif · Historis 2020–2025 + Live 2026 · Tanggal Pesan</p></div>
+  <div><h1>Dashboard Marketing Aqiqah Nurul Hayat</h1><p>53 cabang aktif · Historis 2020–<span class="y1">2025</span> + Live <span class="y0">2026</span> · Tanggal Pesan</p></div>
   <div style="display:flex;align-items:center;gap:6px">
     <span id="liveStatus" class="live-badge">⏳ Memuat...</span>
     <span id="lastUpdate" class="last-update"></span>
@@ -141,16 +141,13 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 
 <div class="fbar">
   <span class="fbar-lbl">📅 Periode:</span>
-  <select class="fsel" id="selBulan" onchange="onFil()">
-    <option value="1">Januari 2026</option><option value="2">Februari 2026</option>
-    <option value="3">Maret 2026</option><option value="4">April 2026</option>
-    <option value="5">Mei 2026</option><option value="6">Juni 2026</option>
-    <option value="7">Juli 2026</option><option value="8">Agustus 2026</option>
-    <option value="9">September 2026</option><option value="10">Oktober 2026</option>
-    <option value="11">November 2026</option><option value="12">Desember 2026</option>
+  <select class="fsel" id="selTahun" aria-label="Tahun" onchange="onTahun()"></select>
+  <select class="fsel" id="selBulan" aria-label="Bulan" onchange="onFil()">
+    <option value="1">Januari</option><option value="2">Februari</option><option value="3">Maret</option><option value="4">April</option><option value="5">Mei</option><option value="6">Juni</option><option value="7">Juli</option><option value="8">Agustus</option><option value="9">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option>
   </select>
-  <span style="font-size:11px;color:#9B8E78">Filter berlaku untuk tab Utama & Sumber Pesanan</span>
+  <span style="font-size:11px;color:#9B8E78">Tahun berlaku untuk semua tab kecuali Forecast · Bulan untuk tab Utama & Sumber</span>
 </div>
+<div id="yrNote" role="status" style="display:none;background:#FAEEDA;border:1px solid #EF9F27;color:#6B4A0B;border-radius:10px;padding:.65rem 1rem;margin-bottom:1rem;font-size:12px;line-height:1.6"></div>
 
 <div class="nav-wrap"><div class="nav-g">
   <button class="nb on" onclick="SS('karakter',this)">👤 Karakteristik</button>
@@ -172,7 +169,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 <div class="sec" id="s-utama">
   <div class="mr" id="mMet"><div class="skel" style="grid-column:span 6"></div></div>
   <div class="g2">
-    <div class="card"><div class="ct">Customer Bulanan 2026 — By Bulan Order</div><div style="position:relative;height:190px"><canvas id="cB26"></canvas></div></div>
+    <div class="card"><div class="ct"><span>Customer Bulanan <span class="y0">2026</span> — By Bulan Order</span></div><div style="position:relative;height:190px"><canvas id="cB26"></canvas></div></div>
     <div class="card"><div class="ct">Customer 5 Tahun Terakhir</div><div style="position:relative;height:190px"><canvas id="c5y"></canvas></div></div>
   </div>
   <div class="card">
@@ -181,24 +178,24 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
     <div style="position:relative;height:200px"><canvas id="cWkBul"></canvas></div>
   </div>
   <div class="card">
-    <div class="ct">Tren Bulanan — 2024 vs 2025 vs 2026</div>
-    <div class="lgd"><span><span class="lsq" style="background:#B5D4F4"></span>2024</span><span><span class="lsq" style="background:#EF9F27"></span>2025</span><span><span class="lsq" style="background:#BA7517"></span>2026</span></div>
+    <div class="ct"><span>Tren Bulanan — <span class="y2">2024</span> vs <span class="y1">2025</span> vs <span class="y0">2026</span></span></div>
+    <div class="lgd"><span><span class="lsq" style="background:#B5D4F4"></span><span class="y2">2024</span></span><span><span class="lsq" style="background:#EF9F27"></span><span class="y1">2025</span></span><span><span class="lsq" style="background:#BA7517"></span><span class="y0">2026</span></span></div>
     <div style="position:relative;height:195px"><canvas id="c3y"></canvas></div>
   </div>
   <div class="g3" style="grid-template-columns:repeat(4,1fr)">
     <div class="card"><div class="ct">Sumber Pesanan</div><div style="position:relative;height:160px"><canvas id="cPS"></canvas></div><div style="font-size:10px;margin-top:6px;display:flex;flex-direction:column;gap:3px" id="lgPS"></div></div>
     <div class="card"><div class="ct">Tipe Kambing</div><div style="position:relative;height:160px"><canvas id="cPK"></canvas></div><div style="font-size:10px;margin-top:6px;display:flex;flex-direction:column;gap:3px" id="lgPK"></div></div>
     <div class="card"><div class="ct">Paket Pesanan</div><div style="position:relative;height:160px"><canvas id="cPP"></canvas></div><div style="font-size:10px;margin-top:6px;display:flex;flex-direction:column;gap:3px" id="lgPP"></div></div>
-    <div class="card"><div class="ct">2025 × 2026</div><div id="cmpBox" style="overflow-x:auto"></div></div>
+    <div class="card"><div class="ct"><span><span class="y1">2025</span> × <span class="y0">2026</span></span></div><div id="cmpBox" style="overflow-x:auto"></div></div>
   </div>
   <div class="g2">
     <div class="card">
-      <div class="ct">🐑 Ekor vs Pesanan — Bulanan 2026</div>
+      <div class="ct"><span>🐑 Ekor vs Pesanan — Bulanan <span class="y0">2026</span></span></div>
       <div class="cs">Batang oranye = pesanan · Garis = ekor kambing (skala kanan)</div>
       <div style="position:relative;height:200px"><canvas id="cEkorBul"></canvas></div>
     </div>
     <div class="card">
-      <div class="ct">🐑 Tren Ekor & Pesanan — 2020–2026</div>
+      <div class="ct"><span>🐑 Tren Ekor & Pesanan — 2020–<span class="y0">2026</span></span></div>
       <div class="lgd">
         <span><span class="lsq" style="background:#BA7517"></span>Pesanan</span>
         <span><span class="lsq" style="background:#5DCAA5"></span>Ekor</span>
@@ -208,7 +205,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
     </div>
   </div>
   <div class="card">
-    <div class="ct" id="ct6y">Tren Mingguan 7 Tahun (Jan 2020 – 2026)</div>
+    <div class="ct" id="ct6y"><span>Tren Mingguan (Jan 2020 – <span class="y0">2026</span>)</span></div>
     <div class="cs" id="cs6y">Data aktual mingguan penuh berdasarkan Tanggal Pesan · puncak Jul 2022 terlihat jelas</div>
     <div style="position:relative;height:195px"><canvas id="c6y"></canvas></div>
   </div>
@@ -227,7 +224,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   <div class="mr" id="pipMet"></div>
   <div class="g2">
     <div class="card">
-      <div class="ct">Pipeline Customer Lintas Bulan — 2026</div>
+      <div class="ct"><span>Pipeline Customer Lintas Bulan — <span class="y0">2026</span></span></div>
       <div class="cs">Customer yang sudah memesan untuk bulan pengiriman mendatang</div>
       <table class="pip-table" id="tPipeline">
         <tr><td colspan="3" style="text-align:center;padding:20px;color:#9B8E78">Memuat data pipeline...</td></tr>
@@ -250,7 +247,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 
 <!-- ===== HISTORIS ===== -->
 <div class="sec" id="s-historis">
-  <div class="card"><div class="ct">Tren Tahunan 2020–2026</div><div style="position:relative;height:200px"><canvas id="cHY"></canvas></div></div>
+  <div class="card"><div class="ct"><span>Tren Tahunan 2020–<span class="y0">2026</span></span></div><div style="position:relative;height:200px"><canvas id="cHY"></canvas></div></div>
   <div class="card">
     <div class="ct">Pola Bulanan Semua Tahun</div>
     <div class="lgd" id="lgdH"></div>
@@ -262,7 +259,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   <div class="how-to">
     <h4>📖 Cara Membaca Historis</h4>
     <ul>
-      <li><strong>2026 ★ (baris hijau)</strong> = data tahun berjalan, otomatis update setiap bulan baru selesai.</li>
+      <li><strong><span class="y0">2026</span> ★ (baris hijau)</strong> = data tahun berjalan, otomatis update setiap bulan baru selesai.</li>
       <li><strong>2022 anomali</strong> = lonjakan Juli 2022 (4.303) adalah tertinggi sepanjang sejarah.</li>
     </ul>
   </div>
@@ -284,7 +281,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
       <div style="position:relative;height:200px"><canvas id="cSB"></canvas></div>
       <div style="font-size:10px;margin-top:6px;display:flex;flex-direction:column;gap:3px" id="lgSB"></div>
     </div>
-    <div class="card"><div class="ct">Tren Sumber 2020–2026 <button onclick="toggleTrenMode()" id="btnTrenMode" style="font-size:10px;padding:4px 8px;border:1px solid #D4C9B0;border-radius:5px;background:#fff;cursor:pointer;margin-left:8px">Tampilkan %</button></div>
+    <div class="card"><div class="ct"><span>Tren Sumber 2020–<span class="y0">2026</span></span> <button onclick="toggleTrenMode()" id="btnTrenMode" style="font-size:10px;padding:4px 8px;border:1px solid #D4C9B0;border-radius:5px;background:#fff;cursor:pointer;margin-left:8px">Tampilkan %</button></div>
       <div class="lgd" id="lgST"></div>
       <div style="position:relative;height:200px"><canvas id="cST"></canvas></div>
     </div>
@@ -294,7 +291,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   </div>
   <div class="card"><div class="ct">Sumber per Tahun — <span style="font-size:11px;color:#6B5E45;font-weight:400">% dari total customer</span>
     <button onclick="toggleSrcMode()" id="btnSrcMode" style="font-size:11px;padding:4px 10px;border:1.5px solid #D4C9B0;border-radius:6px;background:#F9F7F2;cursor:pointer;color:#3B2A13;font-weight:600">Tampilkan angka</button></div>
-    <div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Sumber</th><th class="nr">2020</th><th class="nr">2021</th><th class="nr">2022</th><th class="nr">2023</th><th class="nr">2024</th><th class="nr">2025</th><th class="nr">2026*</th></tr></thead><tbody id="tSY"></tbody></table></div>
+    <div style="overflow-x:auto"><table class="tbl"><thead><tr id="thSY"></tr></thead><tbody id="tSY"></tbody></table></div>
   </div>
   <div class="how-to">
     <h4>📖 Cara Membaca Sumber Pesanan</h4>
@@ -308,7 +305,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 <!-- ===== RANKING ===== -->
 <div class="sec" id="s-ranking">
   <div class="card">
-    <div class="ct">Ranking Nasional — Mingguan (Tanggal Pesan 2026)
+    <div class="ct"><span>Ranking Nasional — Mingguan (Tanggal Pesan <span class="y0">2026</span>)</span>
       <select onchange="bRank(this.value)" style="font-size:11px;padding:5px 10px;border:1.5px solid #D4C9B0;border-radius:7px;background:#fff;color:#2C2C2A;font-weight:600">
         <option value="all">Semua cabang</option><option value="top10">Top 10</option>
         <option value="bot10">Bottom 10</option><option value="naik">Tumbuh ≥2 mgg</option><option value="turun">Turun ≥3 mgg</option>
@@ -384,7 +381,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
     <strong style="color:#3B2A13">Analisa Mendalam per Cabang:</strong> Breakdown sumber pesanan per cabang untuk menemukan pola sukses yang bisa direplikasi.
   </div>
   <div class="card">
-    <div class="ct">Heatmap Sumber Pesanan per Cabang — 2026
+    <div class="ct"><span>Heatmap Sumber Pesanan per Cabang — <span class="y0">2026</span></span>
       <select onchange="bAnalisa(this.value)" id="selAnalisa" style="font-size:11px;padding:5px 10px;border:1.5px solid #D4C9B0;border-radius:7px;background:#fff;color:#2C2C2A;font-weight:600">
         <option value="pct">% per cabang</option>
         <option value="num">Angka absolut</option>
@@ -395,7 +392,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   </div>
   <div class="g2">
     <div class="card">
-      <div class="ct">Top Cabang per Channel — 2026</div>
+      <div class="ct"><span>Top Cabang per Channel — <span class="y0">2026</span></span></div>
       <div id="topPerChannel"></div>
     </div>
     <div class="card">
@@ -409,7 +406,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 <!-- ===== KECAMATAN ===== -->
 <div class="sec" id="s-kecamatan">
   <div style="background:#F9F7F2;border-radius:10px;padding:.75rem 1rem;margin-bottom:1rem;font-size:12px;color:#6B5E45;line-height:1.7;border:1px solid #E8E4DA">
-    <strong style="color:#3B2A13">Heatmap Kecamatan per Cabang — 2026:</strong> Data dari kolom KECAMATAN di spreadsheet.
+    <strong style="color:#3B2A13">Heatmap Kecamatan per Cabang — <span class="y0">2026</span>:</strong> Data dari kolom KECAMATAN di spreadsheet.
   </div>
   <div class="mr" id="kecMet"></div>
   <div class="card">
@@ -434,7 +431,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 <!-- ===== KARAKTERISTIK PELANGGAN ===== -->
 <div class="sec on" id="s-karakter">
   <div style="background:#F9F7F2;border-radius:10px;padding:.75rem 1rem;margin-bottom:1rem;font-size:12px;color:#6B5E45;line-height:1.7;border:1px solid #E8E4DA">
-    <strong style="color:#3B2A13">Karakteristik Pelanggan — 2026 (Jan–Mei Statis + Jun–Des Live):</strong>
+    <strong style="color:#3B2A13">Karakteristik Pelanggan — <span class="y0">2026</span><span id="karSrc"></span>:</strong>
     Dianalisis dari kolom <em>NAMA, BULAN &amp; TAHUN KELAHIRAN</em> di spreadsheet.
     Usia dihitung dari selisih Tanggal Pesan vs tanggal lahir anak yang diaqiqahi.
   </div>
@@ -442,7 +439,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   <div class="g2">
     <div class="card">
       <div class="ct">📊 Distribusi Jarak Lahir ke Pemesanan</div>
-      <div class="cs">Semua pesanan 2026 · usia anak saat tanggal pesan</div>
+      <div class="cs">Semua pesanan <span class="y0">2026</span> · usia anak saat tanggal pesan</div>
       <div style="position:relative;height:250px"><canvas id="cKarAge"></canvas></div>
     </div>
     <div class="card">
@@ -482,7 +479,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
       <li><strong>Detail 0–60 hari</strong> = zoom-in ke 2 bulan pertama. Batang oranye = kelipatan 7 hari (hari ke-7, 14, 21, 28, 35) yang biasanya jadi puncak karena tradisi.</li>
       <li><strong>Hari pemesanan</strong> = Senin–Rabu cenderung lebih tinggi karena CS aktif penuh. Weekend biasanya lebih sepi untuk input data.</li>
       <li><strong>Hari kirim</strong> = Minggu dan Sabtu dominan karena keluarga lebih mudah berkumpul. Selasa paling sepi — peluang untuk paketan hari weekday.</li>
-      <li><strong>Data gabungan 2026 penuh</strong> = Jan–Mei statis (H1) + Jun–Des live dari Google Sheets.</li>
+      <li><strong>Data 2026</strong> = Jan–Mei statis + Jun–Des dari Google Sheets. Mulai 2027 seluruhnya dari Google Sheets.</li>
     </ul>
   </div>
 </div>
@@ -490,7 +487,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 <!-- ===== FORECAST ===== -->
 <div class="sec" id="s-forecast">
   <div style="background:#F9F7F2;border-radius:10px;padding:.75rem 1rem;margin-bottom:1rem;font-size:12px;color:#6B5E45;line-height:1.7;border:1px solid #E8E4DA">
-    <strong style="color:#3B2A13">Model Forecasting:</strong> Dibangun dari data historis bulanan menggunakan 3 model statistik, dibandingkan langsung dengan realisasi aktual 2026 berjalan.
+    <strong style="color:#3B2A13">Model Forecasting:</strong> Dibangun dari data historis bulanan menggunakan 3 model statistik, dibandingkan langsung dengan realisasi aktual. Angka forecast dihitung pertengahan 2026 dan belum dihitung ulang dengan data Jul–Des 2026.
     Model terbaik berdasarkan RMSE: <strong>Prophet</strong> (358), Holt-Winters (372), SARIMA (507).
   </div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:1rem">
@@ -503,10 +500,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   <div class="mr" id="fcMetrik"></div>
   <div class="card">
     <div class="ct">
-      Time series aktual + forecast Jul 2026 – Des 2027
+      Time series aktual + forecast Agu 2026 – Des 2027
       <div class="lgd" style="margin:0">
         <span><span class="lsq" style="background:#185FA5"></span>Aktual</span>
-        <span><span class="lsq" style="background:#5DCAA5"></span>2026</span>
+        <span><span class="lsq" style="background:#5DCAA5"></span>Aktual 2026–2027</span>
         <span><span class="lsq" style="background:#BA7517"></span>Forecast</span>
       </div>
     </div>
@@ -516,7 +513,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   <div class="g2">
     <div class="card"><div class="ct">Perbandingan 3 model</div><div style="position:relative;height:210px"><canvas id="cFcModels"></canvas></div></div>
     <div class="card"><div class="ct">Proyeksi tahunan per model</div>
-      <table class="tbl"><thead><tr><th>Model</th><th class="nr">RMSE</th><th class="nr">2026</th><th class="nr">2027</th><th class="nr">vs 2025</th></tr></thead><tbody id="tFcMod"></tbody></table>
+      <table class="tbl"><thead><tr><th>Model</th><th class="nr">RMSE</th><th class="nr">2026</th><th class="nr">2027</th><th class="nr">2027 vs 2026</th></tr></thead><tbody id="tFcMod"></tbody></table>
     </div>
   </div>
   <div class="card"><div class="ct">Tabel forecast detail — bulan per bulan</div>
@@ -541,7 +538,7 @@ const HM={
   2023:[2486,1719,1850,1381,2019,3387,2343,1550,2476,2071,1803,1913],
   2024:[1503,1588,1314,1632,1560,2596,2007,1738,1814,1851,1688,1559],
   2025:[1961,1302,1500,1815,1330,2188,1584,1160,1918,1219,1861,1381],
-  2026:[1635,1331,1466,1925,1848,1970,0,0,0,0,0,0]
+  2026:[1635,1331,1466,1925,1848,1970,1766,1732,1648,1568,1595,2032] // Jul–Des dibekukan 1 Jan 2027 dari endpoint daily
 };
 const EKOR_HIST={
   2020:[2537,2226,2268,1623,2935,2693,2706,2949,3891,3146,3088,3941],
@@ -549,9 +546,9 @@ const EKOR_HIST={
   2022:[3248,2544,3261,1702,3494,4684,5533,2599,3912,2846,2452,2678],
   2023:[2538,2112,2166,1619,3362,3328,2998,2477,2478,2584,2137,2629],
   2024:[2116,1943,1542,2000,2460,2552,2597,2234,2414,2430,2224,2569],
-  2025:[2565,1642,1267,2403,2235,2873,2081,1984,2369,1882,2302,1811]
+  2025:[2565,1642,1267,2403,2235,2873,2081,1984,2369,1882,2302,1811],
+  2026:[2090,1585,1701,2461,2261,2569,0,0,0,0,0,0] // Jul–Des dari endpoint kambing (tahun=2026)
 };
-const EKOR_2026=[2090,1585,1701,2461,2261,2569,0,0,0,0,0,0]; // fixed: semua kode /N dihitung
 const SRC26={1:{Referensi:667,Instagram:406,'Repeat Order':321,Website:100,Banner:49,GMB:28,Facebook:26,Brosur:18,TikTok:13},2:{Referensi:491,Instagram:325,'Repeat Order':306,Website:86,Banner:30,Facebook:26,GMB:21,TikTok:19,Brosur:18},3:{Referensi:579,Instagram:358,'Repeat Order':297,Website:99,Banner:32,Facebook:28,Brosur:23,TikTok:22,GMB:20},4:{Referensi:819,Instagram:475,'Repeat Order':339,Website:96,Banner:51,Brosur:36,Facebook:35,TikTok:32,GMB:25},5:{Referensi:746,Instagram:408,'Repeat Order':397,Website:131,Banner:40,GMB:35,Facebook:33,Brosur:32,TikTok:19},6:{Referensi:632,Instagram:401,'Repeat Order':301,Website:90,Facebook:44,Banner:38,GMB:37,Brosur:30,TikTok:26}};
 const SRC_YR={"Referensi":[10546,10867,13055,10310,7882,7746,4071],"Instagram":[2751,4899,5892,5494,5567,4878,2464],"Repeat Order":[4092,6200,5447,4667,4169,3835,2016],"Website":[2940,3408,3123,2428,1664,1027,625],"Banner":[289,699,550,436,554,370,245],"Facebook":[307,753,721,543,464,358,207],"GMB":[0,0,1,1,83,332,170],"Brosur":[1440,607,672,568,70,377,163],"TikTok":[0,0,0,0,17,96,142],"Lainnya":[3328,494,530,551,380,200,72]};
 const SC=['#185FA5','#E24B4A','#639922','#BA7517','#534AB7','#D85A30','#D4537E','#0F6E56','#888780','#8B7355'];
@@ -576,9 +573,22 @@ const FC_HI=FC_DATES.map((_,i)=>Math.max(FC_M.hw.hi[i],FC_M.sarima.hi[i],FC_M.pr
 const ACT_V=[1856,1603,1745,1312,2420,2070,2129,2188,2936,2326,2253,2855,1958,1895,2284,1668,2032,2670,2333,1961,2813,2680,2486,3147,2485,1915,2500,1395,2615,3456,4303,1997,3034,2258,1928,2105,2486,1719,1850,1381,2019,3387,2343,1550,2476,2071,1803,1913,1503,1588,1314,1632,1560,2596,2007,1738,1814,1851,1688,1559,1961,1302,1500,1815,1330,2188,1584,1160,1918,1219,1861,1381,1635,1331,1466,1925,1848,1970];
 const ACT_D=['2020-01','2020-02','2020-03','2020-04','2020-05','2020-06','2020-07','2020-08','2020-09','2020-10','2020-11','2020-12','2021-01','2021-02','2021-03','2021-04','2021-05','2021-06','2021-07','2021-08','2021-09','2021-10','2021-11','2021-12','2022-01','2022-02','2022-03','2022-04','2022-05','2022-06','2022-07','2022-08','2022-09','2022-10','2022-11','2022-12','2023-01','2023-02','2023-03','2023-04','2023-05','2023-06','2023-07','2023-08','2023-09','2023-10','2023-11','2023-12','2024-01','2024-02','2024-03','2024-04','2024-05','2024-06','2024-07','2024-08','2024-09','2024-10','2024-11','2024-12','2025-01','2025-02','2025-03','2025-04','2025-05','2025-06','2025-07','2025-08','2025-09','2025-10','2025-11','2025-12','2026-01','2026-02','2026-03','2026-04','2026-05','2026-06'];
 const MNS=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
-const YRS=[2020,2021,2022,2023,2024,2025];
-const YC=['#C8DFFA','#9EC8F0','#5DCAA5','#EF9F27','#E24B4A','#534AB7'];
-const YR_TOT=[25693,27927,29991,24998,20850,19219];
+const YC=['#C8DFFA','#9EC8F0','#5DCAA5','#EF9F27','#E24B4A','#534AB7','#0F6E56','#888780'];
+
+// ── Tahun terpilih ──────────────────────────────────────────
+// Ganti tahun otomatis mengikuti tanggal Jakarta; tidak perlu ubah kode tiap Januari.
+const FIRST_LIVE_Y=2026; // tahun pertama yang rinciannya dibaca dari Google Sheets
+function jktNow(){var p={};new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).forEach(function(x){p[x.type]=+x.value;});return{y:p.year,m:p.month,d:p.day};}
+var NOW=jktNow(),CY=NOW.y,Y=CY;
+var STORE={}; // data live per tahun
+function sum(a){return a.reduce(function(x,y){return x+y;},0);}
+function yy(y){return String(y).slice(-2);}
+function ensureYears(){for(var y=FIRST_LIVE_Y;y<=CY;y++){if(!HM[y])HM[y]=Array(12).fill(0);if(!EKOR_HIST[y])EKOR_HIST[y]=Array(12).fill(0);}}
+function yrsHist(){var r=[];for(var y=2020;y<Y;y++)r.push(y);return r;}
+function yrLbl(y){return y===CY?y+'*':String(y);}
+// Bulan berjalan untuk tahun terpilih; 13 = tahun itu sudah selesai
+function curMon(){return Y<CY?13:NOW.m;}
+ensureYears();
 
 // ── Karakteristik statis Jan–Mei 2026 (H1 spreadsheet) ──────
 // Juni tidak dimasukkan → sudah tercakup di live H2 (spreadsheet H2 mulai dari Juni)
@@ -589,12 +599,13 @@ const KARAK_H1={
   hari_pesan:{"0":1144,"1":1387,"2":1255,"3":1131,"4":1164,"5":1033,"6":1091},
   hari_kirim:{"0":1864,"1":861,"2":786,"3":791,"4":965,"5":1265,"6":1673}
 };
-var LIVE={loaded:false,summary:null,weekly:null,pipeline:null,repeat:null,sumber:null,karakteristik:null};
+var LIVE={};
 var WKC={};
 var WEEKS=[];
 
 function gm(){return parseInt(document.getElementById('selBulan').value);}
-function gmn(){return ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'][gm()-1];}
+const BLN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+function gmn(){return BLN[gm()-1];}
 function pt(a,b){if(!a)return b>0?999:0;return Math.round((b-a)/a*100);}
 function ps(a,b){var p=pt(a,b);if(p===999)return'—';return(p>0?'+':'')+p+'%';}
 function pc(a,b){var p=pt(a,b);return p>5?'up':p<-5?'dn':'neu';}
@@ -603,54 +614,123 @@ function ch(id){var c=document.getElementById(id);if(c&&c._c)c._c.destroy();retu
 function spk6(vals){var mx=Math.max.apply(null,vals.concat([1]));return'<div class="spk">'+vals.map(function(x,i){var h=Math.max(2,Math.round(x/mx*24));var cl=i===vals.length-1?'pk':x<=2?'lo':'';return'<div class="sb '+cl+'" style="height:'+h+'px"></div>';}).join('')+'</div>';}
 function setStatus(s,lbl){var el=document.getElementById('liveStatus');if(!el)return;var bg={ok:'#3B6D11',err:'#A32D2D',loading:'#EF9F27',demo:'#6B5E45'};el.style.background=bg[s]||bg.demo;el.textContent=lbl;}
 
-function getIsoWeekKey(dt){var tmp=new Date(Date.UTC(dt.getFullYear(),dt.getMonth(),dt.getDate()));var dayNum=tmp.getUTCDay()||7;tmp.setUTCDate(tmp.getUTCDate()+4-dayNum);var yearStart=new Date(Date.UTC(tmp.getUTCFullYear(),0,1));var wk=Math.ceil((((tmp-yearStart)/86400000)+1)/7);return'W'+(wk<10?'0'+wk:wk);}
+
+// Minggu ISO (Senin–Minggu) dari 'YYYY-MM-DD' → {y: tahun ISO, k: 'W01'}
+function isoOf(ds){var t=new Date(ds+'T00:00:00Z');t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));var w=Math.ceil(((t-Date.UTC(t.getUTCFullYear(),0,1))/86400000+1)/7);return{y:t.getUTCFullYear(),k:'W'+(w<10?'0'+w:w)};}
+function todayStr(){var p=function(n){return(n<10?'0':'')+n;};return NOW.y+'-'+p(NOW.m)+'-'+p(NOW.d);}
+
+const TYPES=['summary','weekly','pipeline','sumber','paket','sumber_cabang','kecamatan','daily','kambing','karakteristik','sumber_bulanan'];
+var LOADING={};
+// Tahun lalu hanya dipakai kalau server menyatakan tahunnya (Apps Script v8+). Versi lama
+// mengabaikan parameter tahun, jadi tanpa cek ini angka tahun berjalan bisa tampil sebagai 2026.
+async function loadYear(y){
+  var res=await Promise.all(TYPES.map(function(t){
+    return fetchAPI(t,y).catch(function(e){if(y===CY&&t!=='sumber_bulanan')throw e;return null;});
+  }));
+  var o={loaded:true};
+  TYPES.forEach(function(t,i){
+    var j=res[i];
+    var sah=j&&j.data&&!j.data.error&&(j.tahun===y||(y===CY&&t!=='karakteristik'&&t!=='sumber_bulanan'));
+    o[t]=sah?j.data:null;
+  });
+  STORE[y]=o;
+  updateHM(y);
+}
+function refresh(){LIVE=STORE[Y]||{};buildWeeks();yearNote();var act=document.querySelector('.nb.on');if(act)act.click();}
 
 async function fetchLive(){
+  NOW=jktNow();
+  if(NOW.y!==CY){var ikut=Y===CY;CY=NOW.y;if(ikut)Y=CY;ensureYears();fillYears();applyYear();}
   setStatus('loading','⏳ Memuat...');
   try{
-    var [sum,wk,pip,src,paket,srcCab,kec,daily,kambing,karakter]=await Promise.all([
-      fetchAPI('summary'),fetchAPI('weekly'),fetchAPI('pipeline'),fetchAPI('sumber'),
-      fetchAPI('paket'),fetchAPI('sumber_cabang'),fetchAPI('kecamatan'),
-      fetchDaily(365),fetchAPI('kambing'),fetchAPI('karakteristik')
-    ]);
-    LIVE={loaded:true,summary:sum,weekly:wk,pipeline:pip,sumber:src,paket:paket,sumber_cabang:srcCab,kecamatan:kec,daily:daily,kambing:kambing,karakteristik:karakter};
-    if(wk&&wk.by_cabang){
-      WKC=wk.by_cabang;
-      var rawWks=wk.weeks||[],curWkKey=getIsoWeekKey(new Date());
-      WEEKS=(rawWks.length>1&&rawWks[rawWks.length-1]===curWkKey)?rawWks.slice(0,-1):rawWks;
-    }
-    updateHM2026(wk);
+    await loadYear(CY);
     setStatus('ok','● Live');
     document.getElementById('lastUpdate').textContent='Update: '+new Date().toLocaleTimeString('id-ID');
-    var act=document.querySelector('.nb.on');if(act)act.click();
-  }catch(e){setStatus('err','✕ '+e.message);}
+    refresh();
+  }catch(e){setStatus('err','✕ '+e.message);yearNote();}
+  for(var y=CY-1;y>=FIRST_LIVE_Y;y--)await loadPast(y);
+}
+async function loadPast(y){
+  if(LOADING[y]||(STORE[y]&&STORE[y].kambing))return;
+  LOADING[y]=true;
+  try{await loadYear(y);}catch(e){}
+  LOADING[y]=false;
+  refresh();
 }
 
-function updateHM2026(wk){
-  if(LIVE.daily&&LIVE.daily.daily){
-    var monthly=[0,0,0,0,0,0,0,0,0,0,0,0];
-    LIVE.daily.daily.forEach(function(d){if(d.date.startsWith('2026')){var mIdx=parseInt(d.date.substr(5,2))-1;monthly[mIdx]+=d.count;}});
-    for(var i=6;i<12;i++){if(monthly[i]>0)HM[2026][i]=monthly[i];}
+function dailyRows(y){
+  var own=STORE[y]&&STORE[y].daily,cur=STORE[CY]&&STORE[CY].daily;
+  var src=own||cur;
+  return src&&src.daily?src.daily.filter(function(d){return d.date.startsWith(String(y));}):[];
+}
+function updateHM(y){
+  var st=STORE[y]||{};
+  // Jendela harian bisa terpotong di awal, jadi angka tahun lalu hanya boleh bertambah
+  for(var yr=FIRST_LIVE_Y;yr<=CY;yr++){
+    var mon=Array(12).fill(0);
+    dailyRows(yr).forEach(function(d){mon[+d.date.substr(5,2)-1]+=d.count;});
+    for(var i=(yr===2026?6:0);i<12;i++)HM[yr][i]=Math.max(HM[yr][i],mon[i]);
   }
-  if(LIVE.summary){var m=new Date().getMonth();if(m>=6)HM[2026][m]=LIVE.summary.this_month;}
-  if(LIVE.kambing&&LIVE.kambing.monthly_all){for(var mL=7;mL<=12;mL++){var kd=LIVE.kambing.monthly_all[mL];if(kd)EKOR_2026[mL-1]=Object.values(kd).reduce(function(a,b){return a+b;},0);}}
+  if(y===CY&&st.summary)HM[CY][NOW.m-1]=st.summary.this_month;
+  if(st.kambing&&st.kambing.monthly_all)for(var mL=(y===2026?7:1);mL<=12;mL++){var kd=st.kambing.monthly_all[mL];if(kd)EKOR_HIST[y][mL-1]=sum(Object.values(kd));}
 }
 
-async function fetchAPI(type){
-  var url=API+'?type='+type;
-  var res=await fetch(url);
-  if(!res.ok)throw new Error('HTTP '+res.status);
-  var json=await res.json();
-  if(!json.ok)throw new Error(json.error||'API error');
-  return json.data;
+// Total mingguan nasional per tahun ISO: {W01: n, ...}, hanya minggu yang sudah penuh
+function weekTotals(y){
+  var out={},cur=isoOf(todayStr());
+  if(y===2026)WK26_H1.forEach(function(v,i){out['W'+(i+1<10?'0':'')+(i+1)]=v;});
+  var rows=dailyRows(y).concat(dailyRows(y+1).filter(function(d){return d.date.substr(5)<'01-04';}),y>2026?dailyRows(y-1).filter(function(d){return d.date.substr(5)>'12-28';}):[]);
+  var acc={};
+  rows.forEach(function(d){var w=isoOf(d.date);if(w.y===y&&!(y===2026&&w.k<='W22'))acc[w.k]=(acc[w.k]||0)+d.count;});
+  Object.keys(acc).forEach(function(k){if(!(cur.y===y&&cur.k===k)&&!(cur.y===y&&k>cur.k))out[k]=acc[k];});
+  return out;
 }
-async function fetchDaily(days){
-  var url=API+'?type=daily&days='+days;
-  var res=await fetch(url);
+// Tab mingguan: awal tahun disambung minggu akhir tahun sebelumnya supaya tren tidak kosong
+function buildWeeks(){
+  WKC={};WEEKS=[];
+  var cur=isoOf(todayStr());
+  [Y-1,Y].forEach(function(y){
+    var wk=STORE[y]&&STORE[y].weekly;if(!wk||!wk.weeks)return;
+    wk.weeks.forEach(function(k){
+      if(cur.y===y&&cur.k===k)return;
+      var lbl=y===Y?k:k+" '"+yy(y);
+      WEEKS.push(lbl);
+      for(var c in wk.by_cabang){if(!WKC[c])WKC[c]={};WKC[c][lbl]=wk.by_cabang[c][k]||0;}
+    });
+  });
+  WEEKS=WEEKS.slice(-30);
+}
+
+function yearNote(){
+  var el=document.getElementById('yrNote'),t='',st=STORE[Y];
+  if(Y===CY&&st&&sum(HM[CY])===0)t='<strong>Belum ada pesanan '+CY+' di sumber data.</strong> Angka '+CY+' muncul otomatis setelah pesanan '+CY+' masuk ke spreadsheet yang tersambung. Pilih tahun '+(CY-1)+' untuk melihat data tahun lalu.';
+  else if(Y<CY&&st&&!st.kambing)t='<strong>Rincian Jun–Des '+Y+' belum terbaca.</strong> Jumlah pesanan per bulan sudah lengkap, tetapi ekor, sumber, paket, kecamatan, pipeline, dan data per cabang baru memuat awal tahun.';
+  else if(Y<CY&&!st)t='Memuat rincian '+Y+'…';
+  el.innerHTML=t;el.style.display=t?'block':'none';
+}
+function fillYears(){
+  var sel=document.getElementById('selTahun'),h='';
+  for(var y=CY;y>=FIRST_LIVE_Y;y--)h+='<option value="'+y+'"'+(y===Y?' selected':'')+'>'+y+'</option>';
+  sel.innerHTML=h;
+}
+function applyYear(){
+  [0,1,2].forEach(function(k){document.querySelectorAll('.y'+k).forEach(function(e){e.textContent=Y-k;});});
+  document.getElementById('selCabangSumber').options.length=1;
+  document.getElementById('selKecCab').options.length=1;
+}
+function onTahun(){
+  Y=+document.getElementById('selTahun').value;
+  document.getElementById('selBulan').value=Y===CY?NOW.m:12;
+  applyYear();refresh();
+  if(Y<CY)loadPast(Y);
+}
+
+async function fetchAPI(type,y){
+  var res=await fetch(API+'?type='+type+'&tahun='+y+(type==='daily'?'&days=366':''));
   if(!res.ok)throw new Error('HTTP '+res.status);
   var json=await res.json();
   if(!json.ok)throw new Error(json.error||'API error');
-  return json.data;
+  return json;
 }
 setInterval(fetchLive,6*60*60*1000);
 
@@ -664,77 +744,71 @@ function SS(id,btn){
   if(f[id])f[id]();
 }
 function bUtama(){
-  var m=gm(),mn=gmn(),cur=HM[2026][m-1],p25=HM[2025][m-1],pm=m>1?HM[2026][m-2]:null;
-  var ytd26=HM[2026].slice(0,m).reduce(function(a,b){return a+b;},0);
-  var ytd25=HM[2025].slice(0,m).reduce(function(a,b){return a+b;},0);
+  var m=gm(),mn=gmn(),cur=HM[Y][m-1],p25=HM[Y-1][m-1],pm=m>1?HM[Y][m-2]:HM[Y-1][11];
+  var ytd26=HM[Y].slice(0,m).reduce(function(a,b){return a+b;},0);
+  var ytd25=HM[Y-1].slice(0,m).reduce(function(a,b){return a+b;},0);
   var c25=pt(p25,cur);
   var liveSumm=LIVE.summary;
   var liveExtra='',dom;
-  if(liveSumm&&liveSumm.this_month!==undefined){
+  if(Y===CY&&liveSumm&&liveSumm.this_month!==undefined){
     dom=liveSumm.day_of_month;
     var lmsd=liveSumm.last_month_same_day||0;
+    var pmY=NOW.m===1?CY-1:CY,pmM=NOW.m===1?12:NOW.m-1;
+    if(!lmsd)dailyRows(pmY).forEach(function(d){if(+d.date.substr(5,2)===pmM&&+d.date.substr(8,2)<=dom)lmsd+=d.count;});
     var diff=liveSumm.this_month-lmsd;
     var pctChg=lmsd>0?Math.round(diff/lmsd*100):0;
-    var nowDate=new Date();
-    var monthBerjalan=nowDate.toLocaleString('id-ID',{month:'long'});
-    var monthLalu=new Date(nowDate.getFullYear(),nowDate.getMonth()-1,1).toLocaleString('id-ID',{month:'long'});
-    liveExtra='<div class="mc live-card"><div class="ml" style="color:#3B6D11">🟢 '+monthBerjalan+' ini (per kemarin)</div><div class="mv">'+liveSumm.this_month.toLocaleString('id')+'</div><div class="ms neu">s.d. tgl '+dom+'</div></div>'
-      +'<div class="mc"><div class="ml">'+monthLalu+' 1–'+dom+' (pembanding)</div><div class="mv">'+lmsd.toLocaleString('id')+'</div><div class="ms '+(pctChg>=0?'up':'dn')+'">'+(pctChg>=0?'▲':'▼')+' '+Math.abs(pctChg)+'% ('+(diff>=0?'+':'')+diff+')</div></div>';
+    var monthBerjalan=BLN[NOW.m-1],monthLalu=BLN[pmM-1];
+    liveExtra='<div class="mc live-card"><div class="ml" style="color:#3B6D11">🟢 '+monthBerjalan+' ini (per kemarin)</div><div class="mv">'+liveSumm.this_month.toLocaleString('id')+'</div><div class="ms neu">'+(dom>0?'s.d. tgl '+dom:'data masuk mulai besok')+'</div></div>'
+      +(dom<1?'':'<div class="mc"><div class="ml">'+monthLalu+' 1–'+dom+' (pembanding)</div><div class="mv">'+lmsd.toLocaleString('id')+'</div><div class="ms '+(pctChg>=0?'up':'dn')+'">'+(pctChg>=0?'▲':'▼')+' '+Math.abs(pctChg)+'% ('+(diff>=0?'+':'')+diff+')</div></div>');
   }
-  var isBulanBerjalan=m===(new Date().getMonth()+1);
+  var isBulanBerjalan=m===curMon(),belum=m>curMon();
   var cust2026Card=isBulanBerjalan&&p25>0
-    ?'<div class="mc"><div class="ml">Customer '+mn+' 2026</div><div class="mv">'+cur.toLocaleString('id')+'</div><div class="ms neu">📈 '+Math.round(cur/p25*100)+'% progress vs '+mn+' \'25</div></div>'
-    :'<div class="mc"><div class="ml">Customer '+mn+' 2026</div><div class="mv">'+cur.toLocaleString('id')+'</div><div class="ms '+(c25>0?'up':'dn')+'">'+(c25>0?'▲':'▼')+' '+Math.abs(c25)+'% vs '+mn+' \'25</div></div>';
-  if(LIVE.kambing&&LIVE.kambing.monthly_all){for(var mL=7;mL<=12;mL++){var kd=LIVE.kambing.monthly_all[mL];if(kd)EKOR_2026[mL-1]=Object.values(kd).reduce(function(a,b){return a+b;},0);}}
-  var ekor26=EKOR_2026[m-1]||0,ekor25=EKOR_HIST[2025]?EKOR_HIST[2025][m-1]||0:0;
-  var ekorChg25=ekor25>0?pt(ekor25,ekor26):null;
+    ?'<div class="mc"><div class="ml">Customer '+mn+' '+Y+'</div><div class="mv">'+cur.toLocaleString('id')+'</div><div class="ms neu">📈 '+Math.round(cur/p25*100)+'% progress vs '+mn+' \''+yy(Y-1)+'</div></div>'
+    :'<div class="mc"><div class="ml">Customer '+mn+' '+Y+'</div><div class="mv">'+cur.toLocaleString('id')+'</div>'+(belum?'<div class="ms neu">belum berjalan</div>':'<div class="ms '+(c25>0?'up':'dn')+'">'+(c25>0?'▲':'▼')+' '+Math.abs(c25)+'% vs '+mn+' \''+yy(Y-1)+'</div>')+'</div>';
+  var ekor26=EKOR_HIST[Y][m-1]||0,ekor25=EKOR_HIST[Y-1]?EKOR_HIST[Y-1][m-1]||0:0;
+  var ekorChg25=ekor25>0&&ekor26>0?pt(ekor25,ekor26):null;
   var ekorCard;
   if(isBulanBerjalan){
     var ekorLive=0;
     if(LIVE.kambing&&LIVE.kambing.this_month)ekorLive=Object.values(LIVE.kambing.this_month).reduce(function(a,b){return a+b;},0);
     var ekorProgress=ekor25>0?Math.round(ekorLive/ekor25*100):null;
-    ekorCard='<div class="mc" style="border:1.5px solid #BA7517"><div class="ml" style="color:#BA7517">🐑 Ekor '+mn+' (per kemarin)</div><div class="mv">'+ekorLive.toLocaleString('id')+'</div><div class="ms neu">'+(ekorProgress?'📈 '+ekorProgress+'% progress vs '+mn+' \'25':'s.d. tgl '+(dom||'—'))+'</div></div>';
+    ekorCard='<div class="mc" style="border:1.5px solid #BA7517"><div class="ml" style="color:#BA7517">🐑 Ekor '+mn+' (per kemarin)</div><div class="mv">'+ekorLive.toLocaleString('id')+'</div><div class="ms neu">'+(ekorProgress?'📈 '+ekorProgress+'% progress vs '+mn+' \''+yy(Y-1)+'':'s.d. tgl '+(dom||'—'))+'</div></div>';
   }else{
-    ekorCard='<div class="mc" style="border:1.5px solid #BA7517"><div class="ml" style="color:#BA7517">🐑 Ekor '+mn+' 2026</div><div class="mv">'+ekor26.toLocaleString('id')+'</div><div class="ms '+(ekorChg25!==null?(ekorChg25>0?'up':'dn'):'neu')+'">'+(ekorChg25!==null?(ekorChg25>0?'▲':'▼')+' '+Math.abs(ekorChg25)+'% vs '+mn+' \'25':'—')+'</div></div>';
+    ekorCard='<div class="mc" style="border:1.5px solid #BA7517"><div class="ml" style="color:#BA7517">🐑 Ekor '+mn+' '+Y+'</div><div class="mv">'+(ekor26>0?ekor26.toLocaleString('id'):'—')+'</div><div class="ms '+(ekorChg25!==null?(ekorChg25>0?'up':'dn'):'neu')+'">'+(ekorChg25!==null?(ekorChg25>0?'▲':'▼')+' '+Math.abs(ekorChg25)+'% vs '+mn+' \''+yy(Y-1)+'':'—')+'</div></div>';
   }
-  var ekor25Card='<div class="mc"><div class="ml">🐑 Ekor '+mn+' 2025</div><div class="mv">'+ekor25.toLocaleString('id')+'</div><div class="ms neu">pembanding</div></div>';
+  var ekor25Card='<div class="mc"><div class="ml">🐑 Ekor '+mn+' '+(Y-1)+'</div><div class="mv">'+ekor25.toLocaleString('id')+'</div><div class="ms neu">pembanding</div></div>';
   document.getElementById('mMet').innerHTML=liveExtra+cust2026Card
-    +'<div class="mc"><div class="ml">Customer '+mn+' 2025</div><div class="mv">'+p25.toLocaleString('id')+'</div><div class="ms neu">pembanding</div></div>'
+    +'<div class="mc"><div class="ml">Customer '+mn+' '+(Y-1)+'</div><div class="mv">'+p25.toLocaleString('id')+'</div><div class="ms neu">pembanding</div></div>'
     +ekorCard+ekor25Card
-    +'<div class="mc"><div class="ml">YTD 2025</div><div class="mv">'+ytd25.toLocaleString('id')+'</div><div class="ms neu">s.d. '+mn+'</div></div>'
-    +(isBulanBerjalan?'<div class="mc"><div class="ml">YTD 2026</div><div class="mv">'+ytd26.toLocaleString('id')+'</div><div class="ms neu">📈 '+Math.round(ytd26/ytd25*100)+'% vs YTD \'25</div></div>'
-      :'<div class="mc"><div class="ml">YTD 2026</div><div class="mv">'+ytd26.toLocaleString('id')+'</div><div class="ms '+(ytd26>ytd25?'up':'dn')+'">'+(ytd26>ytd25?'▲':'▼')+' '+Math.abs(pt(ytd25,ytd26))+'%</div></div>')
-    +(pm!==null?'<div class="mc"><div class="ml">'+MNS[m-2]+' (full)</div><div class="mv">'+pm.toLocaleString('id')+'</div><div class="ms neu">bulan penuh</div></div>':'');
+    +'<div class="mc"><div class="ml">YTD '+(Y-1)+'</div><div class="mv">'+ytd25.toLocaleString('id')+'</div><div class="ms neu">s.d. '+mn+'</div></div>'
+    +(isBulanBerjalan?'<div class="mc"><div class="ml">YTD '+Y+'</div><div class="mv">'+ytd26.toLocaleString('id')+'</div><div class="ms neu">📈 '+Math.round(ytd26/ytd25*100)+'% vs YTD \''+yy(Y-1)+'</div></div>'
+      :'<div class="mc"><div class="ml">YTD '+Y+'</div><div class="mv">'+ytd26.toLocaleString('id')+'</div><div class="ms '+(ytd26>ytd25?'up':'dn')+'">'+(ytd26>ytd25?'▲':'▼')+' '+Math.abs(pt(ytd25,ytd26))+'%</div></div>')
+    +(pm!==null?'<div class="mc"><div class="ml">'+MNS[(m+10)%12]+(m===1?' '+(Y-1):'')+' (full)</div><div class="mv">'+pm.toLocaleString('id')+'</div><div class="ms neu">bulan penuh</div></div>':'');
 
   var c;
-  c=ch('cB26');if(c)c._c=new Chart(c,{type:'bar',data:{labels:MNS,datasets:[{data:HM[2026].map(function(v){return v||null;}),backgroundColor:MNS.map(function(_,i){return i===m-1?'#BA7517':HM[2026][i]>0?'#D4A04A':'#EDE3D4';})}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:10}},grid:{display:false}},y:{beginAtZero:true,ticks:{font:{size:10}}}}}});
+  c=ch('cB26');if(c)c._c=new Chart(c,{type:'bar',data:{labels:MNS,datasets:[{data:HM[Y].map(function(v){return v||null;}),backgroundColor:MNS.map(function(_,i){return i===m-1?'#BA7517':HM[Y][i]>0?'#D4A04A':'#EDE3D4';})}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:10}},grid:{display:false}},y:{beginAtZero:true,ticks:{font:{size:10}}}}}});
   var wkLabels=[],wkVals=[];
-  if(LIVE.daily&&LIVE.daily.daily){var byWeek={};LIVE.daily.daily.forEach(function(d){if(!d.date.startsWith('2026'))return;if(parseInt(d.date.substr(5,2))!==m)return;var dt=new Date(d.date+'T00:00:00');var tmp=new Date(Date.UTC(dt.getFullYear(),dt.getMonth(),dt.getDate()));var dayNum=tmp.getUTCDay()||7;tmp.setUTCDate(tmp.getUTCDate()+4-dayNum);var yearStart=new Date(Date.UTC(tmp.getUTCFullYear(),0,1));var wk=Math.ceil((((tmp-yearStart)/86400000)+1)/7);var wkKey='W'+(wk<10?'0'+wk:wk);byWeek[wkKey]=(byWeek[wkKey]||0)+d.count;});var sortedWks=Object.keys(byWeek).sort();wkLabels=sortedWks;wkVals=sortedWks.map(function(w){return byWeek[w];});}
-  document.getElementById('wkLbl').textContent=gmn()+' 2026';
+  var byWeek={};dailyRows(Y).forEach(function(d){if(+d.date.substr(5,2)!==m)return;var k=isoOf(d.date).k;if(!(k in byWeek)){byWeek[k]=0;wkLabels.push(k);}byWeek[k]+=d.count;});wkVals=wkLabels.map(function(w){return byWeek[w];});
+  document.getElementById('wkLbl').textContent=gmn()+' '+Y;
   c=ch('cWkBul');if(c)c._c=new Chart(c,{type:'bar',data:{labels:wkLabels,datasets:[{data:wkVals,backgroundColor:'#BA7517',borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:11}},grid:{display:false}},y:{beginAtZero:true,ticks:{font:{size:10}}}}}});
-  var ekor26Vals=EKOR_2026.slice(0,12).map(function(v){return v||null;});
-  var pes26Vals=HM[2026].slice(0,12).map(function(v){return v||null;});
-  c=ch('cEkorBul');if(c)c._c=new Chart(c,{type:'bar',data:{labels:MNS,datasets:[{label:'Pesanan',data:pes26Vals,backgroundColor:MNS.map(function(_,i){return i===m-1?'#BA7517':HM[2026][i]>0?'#D4A04A':'#EDE3D4';}),borderRadius:3,yAxisID:'y',order:2},{label:'Ekor',data:ekor26Vals,type:'line',borderColor:'#5DCAA5',backgroundColor:'transparent',borderWidth:2.5,pointRadius:3,pointBackgroundColor:'#5DCAA5',tension:0.3,yAxisID:'y1',order:1}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false}},scales:{x:{ticks:{font:{size:10}},grid:{display:false}},y:{beginAtZero:true,position:'left',ticks:{font:{size:10}}},y1:{beginAtZero:true,position:'right',ticks:{font:{size:10}},grid:{display:false}}}}});
-  var trendYrs=['2020','2021','2022','2023','2024','2025','2026*'];
-  var totPes26=HM[2026].reduce(function(a,b){return a+b;},0);
-  var totEkor26=EKOR_2026.reduce(function(a,b){return a+b;},0);
-  var trenPes=YRS.map(function(y){return HM[y].reduce(function(a,b){return a+b;},0);}).concat([totPes26]);
-  var trenEkor=YRS.map(function(y){return EKOR_HIST[y].reduce(function(a,b){return a+b;},0);}).concat([totEkor26]);
+  var ekor26Vals=EKOR_HIST[Y].slice(0,12).map(function(v){return v||null;});
+  var pes26Vals=HM[Y].slice(0,12).map(function(v){return v||null;});
+  c=ch('cEkorBul');if(c)c._c=new Chart(c,{type:'bar',data:{labels:MNS,datasets:[{label:'Pesanan',data:pes26Vals,backgroundColor:MNS.map(function(_,i){return i===m-1?'#BA7517':HM[Y][i]>0?'#D4A04A':'#EDE3D4';}),borderRadius:3,yAxisID:'y',order:2},{label:'Ekor',data:ekor26Vals,type:'line',borderColor:'#5DCAA5',backgroundColor:'transparent',borderWidth:2.5,pointRadius:3,pointBackgroundColor:'#5DCAA5',tension:0.3,yAxisID:'y1',order:1}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false}},scales:{x:{ticks:{font:{size:10}},grid:{display:false}},y:{beginAtZero:true,position:'left',ticks:{font:{size:10}}},y1:{beginAtZero:true,position:'right',ticks:{font:{size:10}},grid:{display:false}}}}});
+  var tY=yrsHist().concat([Y]),trendYrs=tY.map(yrLbl);
+  var trenPes=tY.map(function(y){return sum(HM[y]);});
+  var trenEkor=tY.map(function(y){return sum(EKOR_HIST[y]);});
   var trenRatio=trenPes.map(function(p,i){return p>0?+(trenEkor[i]/p).toFixed(2):0;});
   c=ch('cEkorTren');if(c)c._c=new Chart(c,{type:'bar',data:{labels:trendYrs,datasets:[{label:'Pesanan',data:trenPes,backgroundColor:'rgba(186,117,23,0.7)',borderRadius:3,yAxisID:'y',order:3},{label:'Ekor',data:trenEkor,type:'line',borderColor:'#5DCAA5',backgroundColor:'transparent',borderWidth:2.5,pointRadius:4,pointBackgroundColor:'#5DCAA5',tension:0.3,yAxisID:'y',order:2},{label:'Ratio',data:trenRatio,type:'line',borderColor:'#D4C9B0',backgroundColor:'transparent',borderWidth:1.5,pointRadius:3,borderDash:[4,3],tension:0.3,yAxisID:'y2',order:1}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:10}},grid:{display:false}},y:{beginAtZero:true,position:'left',ticks:{font:{size:10},callback:function(v){return v>=1000?(v/1000).toFixed(0)+'k':v;}}},y2:{position:'right',min:0.8,max:1.6,ticks:{font:{size:10},callback:function(v){return v+'x';}},grid:{display:false}}}}});
-  c=ch('c5y');if(c)c._c=new Chart(c,{type:'bar',data:{labels:['2021','2022','2023','2024','2025'],datasets:[{data:[27927,29991,24998,20850,19219],backgroundColor:['#9EC8F0','#5DCAA5','#EF9F27','#E24B4A','#534AB7']}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:10}},grid:{display:false}},y:{beginAtZero:false,min:17000,ticks:{font:{size:10}}}}}});
-  c=ch('c3y');if(c)c._c=new Chart(c,{type:'line',data:{labels:MNS,datasets:[{label:'2024',data:HM[2024],borderColor:'#B5D4F4',backgroundColor:'transparent',borderWidth:1.5,pointRadius:0,tension:0.3,borderDash:[4,3]},{label:'2025',data:HM[2025],borderColor:'#EF9F27',backgroundColor:'transparent',borderWidth:2,pointRadius:0,tension:0.3},{label:'2026',data:HM[2026].map(function(v){return v||null;}),borderColor:'#BA7517',backgroundColor:'rgba(186,117,23,0.08)',borderWidth:2.5,pointRadius:3,fill:true,tension:0.3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{font:{size:10}}},x:{ticks:{font:{size:10}},grid:{display:false}}}}});
-  var curCalendarM=new Date().getMonth()+1;
-  var sd=m<=6?Object.assign({},SRC26[m]||{}):{};
-  if(LIVE.sumber&&m===curCalendarM)LIVE.sumber.forEach(function(s){if(s.this_month>0)sd[s.sumber]=s.this_month;});
-  else if(LIVE.sumber&&m===curCalendarM-1&&m>6)LIVE.sumber.forEach(function(s){if(s.last_month>0)sd[s.sumber]=s.last_month;});
+  c=ch('c5y');if(c)c._c=new Chart(c,{type:'bar',data:{labels:yrsHist().slice(-5).map(String),datasets:[{data:yrsHist().slice(-5).map(function(y){return sum(HM[y]);}),backgroundColor:yrsHist().slice(-5).map(function(y){return YC[y-2020];})}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:10}},grid:{display:false}},y:{beginAtZero:false,min:17000,ticks:{font:{size:10}}}}}});
+  c=ch('c3y');if(c)c._c=new Chart(c,{type:'line',data:{labels:MNS,datasets:[{label:String(Y-2),data:HM[Y-2],borderColor:'#B5D4F4',backgroundColor:'transparent',borderWidth:1.5,pointRadius:0,tension:0.3,borderDash:[4,3]},{label:String(Y-1),data:HM[Y-1],borderColor:'#EF9F27',backgroundColor:'transparent',borderWidth:2,pointRadius:0,tension:0.3},{label:String(Y),data:HM[Y].map(function(v){return v||null;}),borderColor:'#BA7517',backgroundColor:'rgba(186,117,23,0.08)',borderWidth:2.5,pointRadius:3,fill:true,tension:0.3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{font:{size:10}}},x:{ticks:{font:{size:10}},grid:{display:false}}}}});
+  var sd=srcMonthly(Y)[m]||{};
   var sk=Object.keys(sd),sv=Object.values(sd),st=sv.reduce(function(a,b){return a+b;},0);
   c=ch('cPS');if(c)c._c=new Chart(c,{type:'doughnut',data:{labels:sk,datasets:[{data:sv,backgroundColor:SC,borderWidth:1,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},cutout:'55%'}});
   document.getElementById('lgPS').innerHTML=st>0?sk.map(function(k,i){return'<span style="display:flex;align-items:center;gap:3px"><span class="lsq" style="background:'+SC[i]+'"></span>'+k+' <strong>'+Math.round(sv[i]/st*100)+'%</strong></span>';}).join(''):'<span style="color:#9B8E78;font-size:10px">Data belum tersedia</span>';
   var kCodes=['E','JE','H','JH','B','JB','A','JA','S','JS','P','JP'];
   var kLabels=['Ekonomis','Ekonomis (J)','Hemat','Hemat (J)','Puas','Puas (J)','Super','Super (J)','Istimewa','Istimewa (J)','Platinum','Platinum (J)'];
   var kColors=['#A8B896','#5E7047','#5DCAA5','#0F6E56','#DDB86A','#8A6E2E','#4E7AB3','#1F3F6A','#B44E4E','#6E1F1F','#7B5EA8','#3F2A6A'];
-  var kd2=(m>=6&&LIVE.kambing&&LIVE.kambing.monthly_all&&LIVE.kambing.monthly_all[m])?LIVE.kambing.monthly_all[m]:(KB26_NUM[m]||{});
+  var kd2=(!(Y===2026&&m<6)&&LIVE.kambing&&LIVE.kambing.monthly_all&&LIVE.kambing.monthly_all[m])||(Y===2026&&KB26_NUM[m])||{};
   var kV=kCodes.map(function(k){return kd2[k]||0;});
   var kKnown={};kCodes.forEach(function(k){kKnown[k]=1;});
   var kOther=0;for(var kk in kd2){if(!kKnown[kk])kOther+=(kd2[kk]||0);}
@@ -743,49 +817,48 @@ function bUtama(){
   var kTot=kV.reduce(function(a,b){return a+b;},0);
   c=ch('cPK');if(c)c._c=new Chart(c,{type:'doughnut',data:{labels:chartKLabels,datasets:[{data:kV,backgroundColor:chartKColors,borderWidth:1,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:function(ctx){return ctx.label+': '+ctx.parsed.toLocaleString('id')+' ekor';}}}},cutout:'55%'}});
   document.getElementById('lgPK').innerHTML=kTot>0?chartKCodes.map(function(k,i){var pct=Math.round(kV[i]/kTot*100);return kV[i]>0?'<span style="display:flex;align-items:center;gap:3px;font-size:10px"><span class="lsq" style="background:'+chartKColors[i]+'"></span><strong>'+k+'</strong> '+kV[i].toLocaleString('id')+' ('+pct+'%)</span>':'';}).filter(function(x){return x;}).join(''):'<span style="color:#9B8E78;font-size:10px">Data belum tersedia</span>';
-  var paketData=(m>=6&&LIVE.paket&&LIVE.paket.monthly_all&&LIVE.paket.monthly_all[m])?LIVE.paket.monthly_all[m]:(PAKET26[m]||{Nikmat:0,Luxury:0,Hemat:0,Praktis:0});
+  var paketData=(!(Y===2026&&m<6)&&LIVE.paket&&LIVE.paket.monthly_all&&LIVE.paket.monthly_all[m])||(Y===2026&&PAKET26[m])||{};
   var pkK=['Nikmat','Luxury','Hemat','Praktis'],pkV=pkK.map(function(k){return paketData[k]||0;}),pkTot=pkV.reduce(function(a,b){return a+b;},0);
   var PK_C=['#BA7517','#534AB7','#3B6D11','#185FA5'];
   c=ch('cPP');if(c)c._c=new Chart(c,{type:'doughnut',data:{labels:pkK,datasets:[{data:pkV,backgroundColor:PK_C,borderWidth:1,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},cutout:'55%'}});
   document.getElementById('lgPP').innerHTML=pkK.map(function(k,i){var pct=pkTot>0?Math.round(pkV[i]/pkTot*100):0;return'<span style="display:flex;align-items:center;gap:3px"><span class="lsq" style="background:'+PK_C[i]+'"></span>'+k+' <strong>'+pkV[i].toLocaleString('id')+'</strong> ('+pct+'%)</span>';}).join('');
-  var ytd25_=HM[2025].slice(0,m).reduce(function(a,b){return a+b;},0);
-  var ytdEkor25=EKOR_HIST[2025].slice(0,m).reduce(function(a,b){return a+b;},0);
-  var ytdEkor26=EKOR_2026.slice(0,m).reduce(function(a,b){return a+b;},0);
-  document.getElementById('cmpBox').innerHTML='<table class="tbl"><thead><tr><th>Bulan</th><th class="nr">Pesanan<br>2025</th><th class="nr">Pesanan<br>2026</th><th class="nr">%</th><th class="nr" style="border-left:2px solid #E8E4DA;color:#BA7517">🐑Ekor<br>2025</th><th class="nr" style="color:#BA7517">🐑Ekor<br>2026</th><th class="nr">%</th></tr></thead><tbody>'
-    +Array.from({length:m},function(_,i){var p25=HM[2025][i],p26=HM[2026][i],e25=EKOR_HIST[2025][i]||0,e26=EKOR_2026[i]||0;var isLast=i===m-1;var st2=isLast?' style="font-weight:800;background:#F9F7F2"':'';return'<tr'+st2+'><td>'+MNS[i]+'</td><td class="nr">'+p25.toLocaleString('id')+'</td><td class="nr">'+p26.toLocaleString('id')+'</td><td class="nr '+pc(p25,p26)+'">'+ps(p25,p26)+'</td><td class="nr" style="border-left:2px solid #E8E4DA">'+e25.toLocaleString('id')+'</td><td class="nr">'+e26.toLocaleString('id')+'</td><td class="nr '+pc(e25,e26)+'">'+ps(e25,e26)+'</td></tr>';}).join('')
+  var ytd25_=HM[Y-1].slice(0,m).reduce(function(a,b){return a+b;},0);
+  var ytdEkor25=EKOR_HIST[Y-1].slice(0,m).reduce(function(a,b){return a+b;},0);
+  var ytdEkor26=EKOR_HIST[Y].slice(0,m).reduce(function(a,b){return a+b;},0);
+  document.getElementById('cmpBox').innerHTML='<table class="tbl"><thead><tr><th>Bulan</th><th class="nr">Pesanan<br>'+(Y-1)+'</th><th class="nr">Pesanan<br>'+Y+'</th><th class="nr">%</th><th class="nr" style="border-left:2px solid #E8E4DA;color:#BA7517">🐑Ekor<br>'+(Y-1)+'</th><th class="nr" style="color:#BA7517">🐑Ekor<br>'+Y+'</th><th class="nr">%</th></tr></thead><tbody>'
+    +Array.from({length:m},function(_,i){var p25=HM[Y-1][i],p26=HM[Y][i],e25=EKOR_HIST[Y-1][i]||0,e26=EKOR_HIST[Y][i]||0;var isLast=i===m-1;var st2=isLast?' style="font-weight:800;background:#F9F7F2"':'';return'<tr'+st2+'><td>'+MNS[i]+'</td><td class="nr">'+p25.toLocaleString('id')+'</td><td class="nr">'+p26.toLocaleString('id')+'</td><td class="nr '+pc(p25,p26)+'">'+ps(p25,p26)+'</td><td class="nr" style="border-left:2px solid #E8E4DA">'+e25.toLocaleString('id')+'</td><td class="nr">'+e26.toLocaleString('id')+'</td><td class="nr '+pc(e25,e26)+'">'+ps(e25,e26)+'</td></tr>';}).join('')
     +'<tr style="font-weight:800;border-top:2px solid #E8E4DA;background:#F9F7F2"><td>YTD</td><td class="nr">'+ytd25_.toLocaleString('id')+'</td><td class="nr">'+ytd26.toLocaleString('id')+'</td><td class="nr '+pc(ytd25_,ytd26)+'">'+ps(ytd25_,ytd26)+'</td><td class="nr" style="border-left:2px solid #E8E4DA">'+ytdEkor25.toLocaleString('id')+'</td><td class="nr">'+ytdEkor26.toLocaleString('id')+'</td><td class="nr '+pc(ytdEkor25,ytdEkor26)+'">'+ps(ytdEkor25,ytdEkor26)+'</td></tr></tbody></table>';
   var allW=[],allWLbls=[];
   [[2020,WK20],[2021,WK21],[2022,WK22],[2023,WK23],[2024,WK24],[2025,WK25]].forEach(function(pair){
     pair[1].forEach(function(v,idx){allW.push(v);allWLbls.push(pair[0]+' W'+(idx+1<10?'0'+(idx+1):idx+1));});
   });
-  WK26_H1.forEach(function(v,idx){allW.push(v);allWLbls.push('2026 W'+(idx+1<10?'0'+(idx+1):idx+1));});
-  if(LIVE.weekly&&LIVE.weekly.totals){
-    WEEKS.forEach(function(wk){allW.push(LIVE.weekly.totals[wk]||0);allWLbls.push('2026 '+wk);});
-  }
-  var cs6El=document.getElementById('cs6y');
-  if(cs6El)cs6El.textContent=allW.length+' minggu penuh data aktual berdasarkan Tanggal Pesan (Jan 2020 – '+(WEEKS.length?WEEKS[WEEKS.length-1]+' 2026':'Mei 2026')+') · puncak Jul 2022 terlihat jelas';
+  for(var wy=FIRST_LIVE_Y;wy<=Y;wy++){var wt=weekTotals(wy);Object.keys(wt).sort().forEach(function(k){allW.push(wt[k]);allWLbls.push(wy+' '+k);});}
+  document.getElementById('cs6y').textContent=allW.length+' minggu penuh data aktual berdasarkan Tanggal Pesan (Jan 2020 – '+allWLbls[allWLbls.length-1]+') · puncak Jul 2022 terlihat jelas';
   c=ch('c6y');if(c)c._c=new Chart(c,{type:'line',data:{labels:allWLbls,datasets:[{data:allW,borderColor:'#BA7517',backgroundColor:'rgba(186,117,23,0.08)',borderWidth:1.5,pointRadius:0,fill:true,tension:0.2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{font:{size:10}}},x:{ticks:{font:{size:10},maxTicksLimit:8,callback:function(val,idx){var lbl=allWLbls[idx]||'';return lbl.indexOf('W01')>-1?lbl.substr(0,4):lbl;}},grid:{display:false}}}}});
 }
 function bPipeline(){
-  var pip=LIVE.pipeline;
   var MN=['','Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
   var MNlong=['','Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-  var now=new Date(),curM=now.getMonth()+1;
-  var mergedTable=[],seen={};
-  for(var m=2;m<=12;m++){if(PIPELINE26[m]!==undefined&&m<curM){mergedTable.push({bulan_kirim:m,bulan_kirim_nama:MNlong[m],total_lintas_bulan:PIPELINE26[m]});seen[m]=true;}}
-  if(pip&&pip.table){pip.table.forEach(function(r){if(!seen[r.bulan_kirim]){mergedTable.push({bulan_kirim:r.bulan_kirim,bulan_kirim_nama:MNlong[r.bulan_kirim]||r.bulan_kirim_nama,total_lintas_bulan:r.total_lintas_bulan});seen[r.bulan_kirim]=true;}});}
-  mergedTable.sort(function(a,b){return a.bulan_kirim-b.bulan_kirim;});
-  var histRows=mergedTable.filter(function(r){return r.bulan_kirim<curM;});
-  var avgPip=histRows.length>0?Math.round(histRows.reduce(function(s,r){return s+r.total_lintas_bulan;},0)/histRows.length):426;
-  var curRow=mergedTable.filter(function(r){return r.bulan_kirim===curM;})[0];
-  var nextMonthRow=mergedTable.filter(function(r){return r.bulan_kirim===curM+1;})[0];
-  var nextPip=nextMonthRow?nextMonthRow.total_lintas_bulan:(pip&&pip.next_pipeline||0);
-  var useCurMonth=(curM===12&&nextPip===0&&curRow);
-  var evalPip=useCurMonth?curRow.total_lintas_bulan:nextPip;
-  var evalLbl=useCurMonth?('Pipeline '+MNlong[curM]+' (bulan ini)'):('Pipeline '+(MNlong[curM+1]||'Januari 2027')+' (sudah masuk)');
+  // Tabel per bulan kirim. Jan–Jul 2026 dari angka statis, sisanya dari Google Sheets.
+  function tabel(y){
+    var t={},p=STORE[y]&&STORE[y].pipeline;
+    if(p&&p.table)p.table.forEach(function(r){t[r.bulan_kirim]=r.total_lintas_bulan;});
+    if(y===2026)for(var k in PIPELINE26)t[k]=PIPELINE26[k];
+    return Object.keys(t).map(Number).sort(function(a,b){return a-b;}).map(function(m){return{bulan_kirim:m,bulan_kirim_nama:MNlong[m],total_lintas_bulan:t[m]};});
+  }
+  function rata(rows){return rows.length?Math.round(rows.reduce(function(s,r){return s+r.total_lintas_bulan;},0)/rows.length):0;}
+  var curM=curMon(),selesai=curM===13,mergedTable=tabel(Y);
+  var histRows=mergedTable.filter(function(r){return r.bulan_kirim<curM;}),avgLbl;
+  if(histRows.length)avgLbl=MN[histRows[0].bulan_kirim]+(histRows.length>1?'–'+MN[histRows[histRows.length-1].bulan_kirim]:'')+' '+Y;
+  else{histRows=Y-1>=FIRST_LIVE_Y?tabel(Y-1):[];avgLbl='pembanding '+(Y-1);}
+  var avgPip=rata(histRows);
+  var evalM=curM>=12?12:curM+1;
+  var evalRow=mergedTable.filter(function(r){return r.bulan_kirim===evalM;})[0];
+  var evalPip=evalRow?evalRow.total_lintas_bulan:0;
+  var evalLbl='Pipeline '+MNlong[evalM]+(selesai?'':evalM===curM?' (bulan ini)':' (sudah masuk)');
   var gap=Math.max(0,avgPip-evalPip);
   var maxRow=mergedTable.reduce(function(m2,r){return(!m2||r.total_lintas_bulan>m2.total_lintas_bulan)?r:m2;},null);
-  document.getElementById('pipMet').innerHTML='<div class="mc"><div class="ml">Rata-rata Pipeline/Bulan</div><div class="mv">'+avgPip.toLocaleString('id')+'</div><div class="ms neu">Feb–'+MN[curM-1]+' 2026</div></div>'+'<div class="mc '+(evalPip>=avgPip?'live-card':'')+'"><div class="ml">'+evalLbl+'</div><div class="mv '+(evalPip>=avgPip?'up':'dn')+'">'+evalPip.toLocaleString('id')+'</div><div class="ms '+(evalPip>=avgPip?'up':'dn')+'">'+(evalPip>=avgPip?'✅ Melampaui rata-rata':'⚠ Selisih '+gap.toLocaleString('id')+' vs rata-rata')+'</div></div>'+'<div class="mc"><div class="ml">Gap vs Rata-rata</div><div class="mv '+(gap<=0?'up':'dn')+'">'+(gap<=0?'0':'+'+gap.toLocaleString('id'))+'</div><div class="ms neu">'+(useCurMonth?'Pipeline Jan \'27 di sheet 2027':(gap>0?'customer yang perlu di-push':'sudah melampaui rata-rata'))+'</div></div>'+'<div class="mc"><div class="ml">Pipeline Terbaik 2026</div><div class="mv" style="font-size:18px">'+(maxRow?MNlong[maxRow.bulan_kirim]:'-')+'</div><div class="ms neu">'+(maxRow?maxRow.total_lintas_bulan.toLocaleString('id')+' customer':'')+'</div></div>';
+  document.getElementById('pipMet').innerHTML='<div class="mc"><div class="ml">Rata-rata Pipeline/Bulan</div><div class="mv">'+avgPip.toLocaleString('id')+'</div><div class="ms neu">'+avgLbl+'</div></div>'+'<div class="mc '+(evalPip>=avgPip?'live-card':'')+'"><div class="ml">'+evalLbl+'</div><div class="mv '+(evalPip>=avgPip?'up':'dn')+'">'+evalPip.toLocaleString('id')+'</div><div class="ms '+(evalPip>=avgPip?'up':'dn')+'">'+(evalPip>=avgPip?'✅ Melampaui rata-rata':'⚠ Selisih '+gap.toLocaleString('id')+' vs rata-rata')+'</div></div>'+'<div class="mc"><div class="ml">Gap vs Rata-rata</div><div class="mv '+(gap<=0?'up':'dn')+'">'+(gap<=0?'0':'+'+gap.toLocaleString('id'))+'</div><div class="ms neu">'+(gap>0?(selesai?'di bawah rata-rata':'customer yang perlu di-push'):'sudah melampaui rata-rata')+'</div></div>'+'<div class="mc"><div class="ml">Pipeline Terbaik '+Y+'</div><div class="mv" style="font-size:18px">'+(maxRow?MNlong[maxRow.bulan_kirim]:'-')+'</div><div class="ms neu">'+(maxRow?maxRow.total_lintas_bulan.toLocaleString('id')+' customer':'')+'</div></div>';
   var tHtml=mergedTable.map(function(r){var isCur=r.bulan_kirim===curM,isNext=r.bulan_kirim===curM+1;return'<tr class="'+(isCur?'cur-month':isNext?'next-month':'')+'"><td>'+r.bulan_kirim_nama+'</td><td>'+r.total_lintas_bulan.toLocaleString('id')+' Customer</td></tr>';}).join('');
   document.getElementById('tPipeline').innerHTML=tHtml||'<tr><td colspan="2" style="text-align:center;color:#9B8E78;padding:16px">Tidak ada data</td></tr>';
   var labels=mergedTable.map(function(r){return r.bulan_kirim_nama.substr(0,3);});
@@ -795,51 +868,56 @@ function bPipeline(){
 }
 
 function bHistoris(){
-  var yt26=HM[2026].reduce(function(a,b){return a+b;},0);
+  var YRS=yrsHist();
   var c;
-  c=ch('cHY');if(c)c._c=new Chart(c,{type:'bar',data:{labels:YRS.map(String).concat(['2026*']),datasets:[{data:YRS.map(function(y){return HM[y].reduce(function(a,b){return a+b;},0);}).concat([yt26]),backgroundColor:YC.concat(['#BA7517'])}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:10}},grid:{display:false}},y:{beginAtZero:false,min:9000,ticks:{font:{size:10}}}}}});
-  c=ch('cHM');if(c)c._c=new Chart(c,{type:'line',data:{labels:MNS,datasets:YRS.map(function(y,i){return{label:String(y),data:HM[y],borderColor:YC[i],backgroundColor:'transparent',borderWidth:i>=3?2:1.5,pointRadius:0,tension:0.3,borderDash:i<3?[4,3]:[]};}).concat([{label:'2026',data:HM[2026].map(function(v){return v||null;}),borderColor:'#BA7517',backgroundColor:'transparent',borderWidth:2.5,pointRadius:2,tension:0.3}])},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{font:{size:10}}},x:{ticks:{font:{size:10}},grid:{display:false}}}}});
-  document.getElementById('lgdH').innerHTML=YRS.map(function(y,i){return'<span><span class="lsq" style="background:'+YC[i]+'"></span>'+y+'</span>';}).join('')+'<span><span class="lsq" style="background:#BA7517"></span><strong>2026 ★</strong></span>';
-  var rows=[2026].concat(YRS.slice().reverse());
-  document.getElementById('tHist').innerHTML=rows.map(function(y){var d=HM[y],tot=d.reduce(function(a,b){return a+b;},0);var py=y>2020?HM[y-1]:null,pt2=py?py.reduce(function(a,b){return a+b;},0):null;var chg=pt2?pt(pt2,tot):null,cc=chg&&chg>0?'up':chg&&chg<0?'dn':'neu';return'<tr class="'+(y===2026?'r-hi':'')+'"><td style="font-weight:800">'+y+(y===2026?' ★':'')+'</td>'+d.map(function(v){return'<td class="nr"'+(y===2026&&!v?' style="color:#D4C9B0"':'')+'>'+(v||'—')+'</td>';}).join('')+'<td class="nr" style="font-weight:800">'+tot.toLocaleString('id')+'</td><td class="nr '+cc+'">'+( chg!==null?(chg>0?'+':'')+chg+'%':'—')+'</td></tr>';}).join('');
+  c=ch('cHY');if(c)c._c=new Chart(c,{type:'bar',data:{labels:YRS.map(String).concat([yrLbl(Y)]),datasets:[{data:YRS.map(function(y){return HM[y].reduce(function(a,b){return a+b;},0);}).concat([sum(HM[Y])]),backgroundColor:YC.slice(0,YRS.length).concat(['#BA7517'])}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:10}},grid:{display:false}},y:{beginAtZero:false,min:9000,ticks:{font:{size:10}}}}}});
+  c=ch('cHM');if(c)c._c=new Chart(c,{type:'line',data:{labels:MNS,datasets:YRS.map(function(y,i){return{label:String(y),data:HM[y],borderColor:YC[i],backgroundColor:'transparent',borderWidth:i>=3?2:1.5,pointRadius:0,tension:0.3,borderDash:i<3?[4,3]:[]};}).concat([{label:String(Y),data:HM[Y].map(function(v){return v||null;}),borderColor:'#BA7517',backgroundColor:'transparent',borderWidth:2.5,pointRadius:2,tension:0.3}])},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{font:{size:10}}},x:{ticks:{font:{size:10}},grid:{display:false}}}}});
+  document.getElementById('lgdH').innerHTML=YRS.map(function(y,i){return'<span><span class="lsq" style="background:'+YC[i]+'"></span>'+y+'</span>';}).join('')+'<span><span class="lsq" style="background:#BA7517"></span><strong>'+Y+' ★</strong></span>';
+  var rows=[Y].concat(YRS.slice().reverse());
+  document.getElementById('tHist').innerHTML=rows.map(function(y){var d=HM[y],tot=d.reduce(function(a,b){return a+b;},0);var py=y>2020?HM[y-1]:null,pt2=py?py.reduce(function(a,b){return a+b;},0):null;var chg=pt2&&y<CY?pt(pt2,tot):null,cc=chg&&chg>0?'up':chg&&chg<0?'dn':'neu';return'<tr class="'+(y===Y?'r-hi':'')+'"><td style="font-weight:800">'+y+(y===Y?' ★':'')+'</td>'+d.map(function(v){return'<td class="nr"'+(y===Y&&!v?' style="color:#D4C9B0"':'')+'>'+(v||'—')+'</td>';}).join('')+'<td class="nr" style="font-weight:800">'+tot.toLocaleString('id')+'</td><td class="nr '+cc+'">'+( chg!==null?(chg>0?'+':'')+chg+'%':'—')+'</td></tr>';}).join('');
 }
 
-function getSrcYrWithLive(){
-  var srcK=Object.keys(SRC_YR),res={};
-  if(LIVE.sumber_cabang&&LIVE.sumber_cabang.length>0){
-    // Jan–Mei statis dari SRC26[1..5] (+ selisih Lainnya H1 = 48) + Jun–Des penuh dari LIVE.sumber_cabang
-    var h1Sum=0,h1Target=HM[2026].slice(0,5).reduce(function(a,b){return a+b;},0);
-    srcK.forEach(function(k){
-      res[k]=SRC_YR[k].slice(0,6);
-      var janMei=0;
-      for(var mo=1;mo<=5;mo++)janMei+=(SRC26[mo]&&SRC26[mo][k])||0;
-      h1Sum+=janMei;
-      res[k][6]=janMei;
-    });
-    if(h1Target>h1Sum)res['Lainnya'][6]=(res['Lainnya'][6]||0)+(h1Target-h1Sum);
-    LIVE.sumber_cabang.forEach(function(d){
-      for(var s in d.sumber){
-        var key=res[s]!==undefined?s:'Lainnya';
-        res[key][6]=(res[key][6]||0)+d.sumber[s];
-      }
-    });
-  }else{
-    srcK.forEach(function(k){res[k]=SRC_YR[k].slice();});
+// Sumber per bulan {1:{Referensi:n,...},...}. Jan–Jun 2026 statis, sisanya dari Google Sheets.
+function srcMonthly(y){
+  var out={},st=STORE[y]||{},m;
+  if(st.sumber_bulanan)for(m in st.sumber_bulanan)out[m]=st.sumber_bulanan[m];
+  else if(y===CY&&st.sumber){
+    var a={},b={};
+    st.sumber.forEach(function(r){if(r.this_month>0)a[r.sumber]=r.this_month;if(r.last_month>0)b[r.sumber]=r.last_month;});
+    if(Object.keys(a).length)out[NOW.m]=a;
+    if(NOW.m>1&&Object.keys(b).length)out[NOW.m-1]=b;
   }
-  var tot26=srcK.reduce(function(acc,k){return acc+(res[k][6]||0);},0);
-  return {bySrc:res,ytot:YR_TOT.concat([tot26])};
+  if(y===2026)for(m=1;m<=6;m++)out[m]=SRC26[m];
+  return out;
+}
+// Total sumber per tahun 2020..Y
+function getSrcYrWithLive(){
+  var srcK=Object.keys(SRC_YR),res={},years=yrsHist().concat([Y]);
+  srcK.forEach(function(k){res[k]=years.map(function(y){return y<2026?SRC_YR[k][y-2020]:0;});});
+  years.forEach(function(y,i){
+    if(y<2026)return;
+    var sc=STORE[y]&&STORE[y].sumber_cabang;
+    if(y===2026){
+      if(!sc){srcK.forEach(function(k){res[k][i]=SRC_YR[k][6];});return;}
+      // Jan–Mei statis (+ selisih Lainnya) + Jun–Des dari Google Sheets
+      srcK.forEach(function(k){for(var mo=1;mo<=5;mo++)res[k][i]+=SRC26[mo][k]||0;});
+      res['Lainnya'][i]+=Math.max(0,sum(HM[2026].slice(0,5))-srcK.reduce(function(a,k){return a+res[k][i];},0));
+    }
+    if(sc)sc.forEach(function(d){for(var s in d.sumber)res[res[s]?s:'Lainnya'][i]+=d.sumber[s];});
+  });
+  return{bySrc:res,years:years,ytot:years.map(function(_,i){return srcK.reduce(function(a,k){return a+res[k][i];},0);})};
 }
 
 function bSumber(){
-  var m=gm(),mn=gmn(),curMonth=new Date().getMonth()+1;
-  document.getElementById('srcBulLbl').textContent=mn+' 2026';
+  var m=gm(),mn=gmn();
+  document.getElementById('srcBulLbl').textContent=mn+' '+Y;
   var selCab=document.getElementById('selCabangSumber');
-  if(selCab&&selCab.options.length<=1){var allCabsSet={};for(var cab in SRC_CAB26)allCabsSet[cab]=1;if(LIVE.sumber_cabang)LIVE.sumber_cabang.forEach(function(d){allCabsSet[d.cabang]=1;});Object.keys(allCabsSet).sort().forEach(function(cab){var opt=document.createElement('option');opt.value=cab;opt.textContent=cabName(cab);selCab.appendChild(opt);});}
+  if(selCab&&selCab.options.length<=1){var allCabsSet={};if(Y===2026)for(var cab in SRC_CAB26)allCabsSet[cab]=1;if(LIVE.sumber_cabang)LIVE.sumber_cabang.forEach(function(d){allCabsSet[d.cabang]=1;});Object.keys(allCabsSet).sort().forEach(function(cab){var opt=document.createElement('option');opt.value=cab;opt.textContent=cabName(cab);selCab.appendChild(opt);});}
   var filterCabang=selCab?selCab.value:'';
-  document.getElementById('cabSumberInfo').textContent=filterCabang?'(Data '+cabName(filterCabang)+' 2026)':'(Data seluruh 53 cabang)';
+  document.getElementById('cabSumberInfo').textContent=filterCabang?'(Data '+cabName(filterCabang)+' '+Y+')':'(Data seluruh 53 cabang)';
   var sd={};
-  if(filterCabang){var srcH1=SRC_CAB26[filterCabang]||{};Object.keys(srcH1).forEach(function(s){sd[s]=(sd[s]||0)+srcH1[s];});if(LIVE.sumber_cabang){var liveCab=LIVE.sumber_cabang.find(function(d){return d.cabang===filterCabang;});if(liveCab)Object.keys(liveCab.sumber).forEach(function(s){sd[s]=(sd[s]||0)+liveCab.sumber[s];});}document.getElementById('srcBulLbl').textContent='Total 2026';}
-  else{var liveS=LIVE.sumber;if(liveS&&m===curMonth)liveS.forEach(function(r){if(r.this_month>0)sd[r.sumber]=r.this_month;});else if(liveS&&m===curMonth-1&&m>6)liveS.forEach(function(r){if(r.last_month>0)sd[r.sumber]=r.last_month;});else sd=Object.assign({},SRC26[m]||{});}
+  if(filterCabang){var srcH1=(Y===2026&&SRC_CAB26[filterCabang])||{};Object.keys(srcH1).forEach(function(s){sd[s]=(sd[s]||0)+srcH1[s];});if(LIVE.sumber_cabang){var liveCab=LIVE.sumber_cabang.find(function(d){return d.cabang===filterCabang;});if(liveCab)Object.keys(liveCab.sumber).forEach(function(s){sd[s]=(sd[s]||0)+liveCab.sumber[s];});}document.getElementById('srcBulLbl').textContent='Total '+Y;}
+  else sd=srcMonthly(Y)[m]||{};
   var sk=Object.keys(sd),sv=sk.map(function(k){return sd[k];}),st=sv.reduce(function(a,b){return a+b;},0);
   var c;
   c=ch('cSB');if(c)c._c=new Chart(c,{type:'doughnut',data:{labels:sk,datasets:[{data:sv,backgroundColor:SC,borderWidth:1,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},cutout:'55%'}});
@@ -848,21 +926,17 @@ function bSumber(){
   var srcK=Object.keys(SRC_YR);
   var srcInfo=getSrcYrWithLive(),srcYrData=srcInfo.bySrc,ytot=srcInfo.ytot;
   var datasets=srcK.map(function(k,i){var vals=isPct?srcYrData[k].map(function(v,idx){var t=ytot[idx]||1;return+(v/t*100).toFixed(1);}):srcYrData[k];return{label:k,data:vals,borderColor:SC[i],backgroundColor:'transparent',borderWidth:2,pointRadius:2,tension:0.3};});
-  c=ch('cST');if(c)c._c=new Chart(c,{type:'line',data:{labels:YRS.map(String).concat(["'26*"]),datasets:datasets},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{font:{size:10},callback:function(v){return v+(isPct?'%':'');}}},x:{ticks:{font:{size:10}},grid:{display:false}}}}});
+  c=ch('cST');if(c)c._c=new Chart(c,{type:'line',data:{labels:srcInfo.years.map(yrLbl),datasets:datasets},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{font:{size:10},callback:function(v){return v+(isPct?'%':'');}}},x:{ticks:{font:{size:10}},grid:{display:false}}}}});
   document.getElementById('lgST').innerHTML=srcK.map(function(k,i){return'<span><span class="lsq" style="background:'+SC[i]+'"></span>'+k+'</span>';}).join('');
   document.getElementById('btnTrenMode').textContent=isPct?'Tampilkan angka':'Tampilkan %';
-  var monthsList=[1,2,3,4,5,6];if(curMonth-1>6)monthsList.push(curMonth-1);if(curMonth>6)monthsList.push(curMonth);
-  var mnNames=['','Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
-  document.getElementById('ctS26').textContent='Sumber '+mnNames[monthsList[0]]+'–'+mnNames[monthsList[monthsList.length-1]]+' 2026 per Bulan (Nasional)';
-  var thHtml='<th>Sumber</th>';monthsList.forEach(function(mo){thHtml+='<th class="nr">'+mnNames[mo]+(mo===curMonth&&curMonth>6?'*':'')+'</th>';});thHtml+='<th class="nr">Total</th>';
-  document.getElementById('thS26').innerHTML=thHtml;
+  var bySrcMonth=srcMonthly(Y),monthsList=Object.keys(bySrcMonth).map(Number).sort(function(a,b){return a-b;});
+  document.getElementById('ctS26').textContent='Sumber '+Y+' per Bulan (Nasional)';
+  document.getElementById('thS26').innerHTML='<th>Sumber</th>'+monthsList.map(function(mo){return'<th class="nr">'+MNS[mo-1]+(mo===curMon()?'*':'')+'</th>';}).join('')+'<th class="nr">Total</th>';
   var monthlyData={};
-  for(var mo=1;mo<=6;mo++){var d=SRC26[mo]||{};for(var sk2 in d){if(!monthlyData[sk2])monthlyData[sk2]={};monthlyData[sk2][mo]=d[sk2];}}
-  if(LIVE.sumber&&curMonth-1>6)LIVE.sumber.forEach(function(r){if(!monthlyData[r.sumber])monthlyData[r.sumber]={};monthlyData[r.sumber][curMonth-1]=r.last_month;});
-  if(LIVE.sumber&&curMonth>6)LIVE.sumber.forEach(function(r){if(!monthlyData[r.sumber])monthlyData[r.sumber]={};monthlyData[r.sumber][curMonth]=r.this_month;});
+  monthsList.forEach(function(mo){for(var k in bySrcMonth[mo]){if(!monthlyData[k])monthlyData[k]={};monthlyData[k][mo]=bySrcMonth[mo][k];}});
   var allSK=Object.keys(monthlyData);
   allSK.sort(function(a,b){var ta=monthsList.reduce(function(s,mo){return s+(monthlyData[a][mo]||0);},0);var tb=monthsList.reduce(function(s,mo){return s+(monthlyData[b][mo]||0);},0);return tb-ta;});
-  document.getElementById('tS26').innerHTML=allSK.map(function(k){var vals=monthsList.map(function(mo){return monthlyData[k][mo]||0;});var tot=vals.reduce(function(a,b){return a+b;},0);return'<tr><td style="font-weight:600">'+k+'</td>'+vals.map(function(x){return'<td class="nr">'+(x||'—')+'</td>';}).join('')+'<td class="nr" style="font-weight:800">'+tot.toLocaleString('id')+'</td></tr>';}).join('');
+  document.getElementById('tS26').innerHTML=allSK.map(function(k){var vals=monthsList.map(function(mo){return monthlyData[k][mo]||0;});var tot=vals.reduce(function(a,b){return a+b;},0);return'<tr><td style="font-weight:600">'+k+'</td>'+vals.map(function(x){return'<td class="nr">'+(x||'—')+'</td>';}).join('')+'<td class="nr" style="font-weight:800">'+tot.toLocaleString('id')+'</td></tr>';}).join('')||'<tr><td colspan="2" style="text-align:center;color:#9B8E78;padding:16px">Belum ada data '+Y+'</td></tr>';
   window._srcMode=window._srcMode||'pct';
   renderSrcYrTable();
 }
@@ -870,6 +944,7 @@ function bSumber(){
 function renderSrcYrTable(){
   var isPct=window._srcMode==='pct';
   var srcInfo=getSrcYrWithLive(),srcYrCurrent=srcInfo.bySrc,ytot=srcInfo.ytot;
+  document.getElementById('thSY').innerHTML='<th>Sumber</th>'+srcInfo.years.map(function(y){return'<th class="nr">'+yrLbl(y)+'</th>';}).join('');
   document.getElementById('tSY').innerHTML=Object.keys(srcYrCurrent).map(function(k){var vals=srcYrCurrent[k];return'<tr><td style="font-weight:600">'+k+'</td>'+vals.map(function(v,i){if(isPct){var tot=ytot[i]||0;if(tot===0)return'<td class="nr">—</td>';var p=(v/tot*100).toFixed(1);var col=p>=30?'#3B6D11':p>=20?'#185FA5':p>=10?'#854F0B':'inherit';return'<td class="nr" style="color:'+col+';font-weight:'+(p>=20?700:400)+'">'+p+'%</td>';}return'<td class="nr">'+v.toLocaleString('id')+'</td>';}).join('')+'</tr>';}).join('');
   document.getElementById('btnSrcMode').textContent=isPct?'Tampilkan angka':'Tampilkan %';
 }
@@ -929,11 +1004,11 @@ function bRisk(){
 }
 function bAnalisa(mode){
   mode=mode||'pct';document.getElementById('selAnalisa').value=mode;
-  var merged={};for(var cab in SRC_CAB26){merged[cab]={};for(var src in SRC_CAB26[cab])merged[cab][src]=SRC_CAB26[cab][src];}
+  var merged={};if(Y===2026)for(var cab in SRC_CAB26){merged[cab]={};for(var src in SRC_CAB26[cab])merged[cab][src]=SRC_CAB26[cab][src];}
   if(LIVE.sumber_cabang&&LIVE.sumber_cabang.length>0)LIVE.sumber_cabang.forEach(function(d){if(!merged[d.cabang])merged[d.cabang]={};for(var src in d.sumber)merged[d.cabang][src]=(merged[d.cabang][src]||0)+d.sumber[src];});
   var data=[];for(var cab in merged){var srcs=merged[cab],total=0;for(var s in srcs)total+=srcs[s];var topSrc=null,topPct=0;for(var s in srcs){var p=srcs[s]/total*100;if(p>topPct){topPct=p;topSrc=s;}}data.push({cabang:cab,total:total,sumber:srcs,top_sumber:topSrc,top_pct:Math.round(topPct)});}
   data.sort(function(a,b){return b.total-a.total;});
-  if(!data||data.length===0){document.getElementById('hmSumberCab').innerHTML='<div style="text-align:center;padding:30px;color:#9B8E78">Data belum dimuat.</div>';return;}
+  if(!data||data.length===0){document.getElementById('hmSumberCab').innerHTML='<div style="text-align:center;padding:30px;color:#9B8E78">Belum ada data '+Y+'.</div>';document.getElementById('topPerChannel').innerHTML='';document.getElementById('cabUnik').innerHTML='';return;}
   var channels=['Referensi','Repeat Order','Instagram','Website','Facebook','Banner','GMB','Brosur','TikTok','Lainnya'];
   var h='<div class="heat-wrap"><table class="tbl" style="min-width:900px"><thead><tr><th>#</th><th>Cabang</th><th class="nr">Total</th>';
   channels.forEach(function(ch){h+='<th class="nr" style="font-size:9px">'+ch.substr(0,8)+'</th>';});h+='</tr></thead><tbody>';
@@ -952,18 +1027,18 @@ function bAnalisa(mode){
 
 function bKecamatan(){
   var KEC26_DATA={"SURABAYA":{"GUNUNG ANYAR":404,"RUNGKUT":126,"TAMBAKSARI":84,"WONOKROMO":57,"WARU":81,"SEMAMPIR":45,"MULYOREJO":45,"TENGGILIS MEJOYO":43,"BENOWO":43,"TANDES":50,"SUKOLILO":74,"SAWAHAN":83,"KENJERAN":60,"GUBENG":54,"SUKOMANUNGGAL":54,"KARANGPILANG":30,"WIYUNG":42,"TAMAN":44,"WONOCOLO":47,"KREMBANGAN":46,"PABEAN CANTIAN":27,"BULAK":16,"TEGALSARI":24,"LAKARSANTRI":23,"ASEMROWO":22,"SAMBIKEREP":24,"PAKAL":32,"GAYUNGAN":32,"GENTENG":19,"JAMBANGAN":19,"SIMOKERTO":20,"BUBUTAN":42,"DUKUH PAKIS":28,"MENGANTI":30,"DRIYOREJO":24,"SEDATI":35,"BURNEH":32,"BANGKALAN":55,"AROSBAYA":13,"SOCAH":20,"TANAH MERAH":6,"GEGER":25,"BLEGA":7,"KWANYAR":5,"KAMAL":21,"SEPULU":7,"LABANG":4,"SUKODONO":15,"SIDOARJO":20,"KRIAN":10,"GEDANGAN":21},"GRESIK":{"KEBOMAS":84,"MANYAR":67,"CERME":36,"GRESIK":27,"DUDUKSAMPEYAN":13,"BUNGAH":12,"BENJENG":7,"DRIYOREJO":7,"SIDAYU":5,"DUKUN":3,"KREMBANGAN":3,"BALONGPANGGANG":4,"PANCENG":2,"KEDAMEAN":2},"SEMARANG":{"TEMBALANG":118,"PEDURUNGAN":74,"MRANGGEN":47,"NGALIYAN":44,"BANYUMANIK":46,"GENUK":28,"SEMARANG BARAT":28,"GUNUNGPATI":30,"CANDISARI":17,"SEMARANG UTARA":18,"GAYAM SARI":16,"SEMARANG SELATAN":14,"SEMARANG TENGAH":14,"MIJEN":14,"GAJAH MUNGKUR":19,"TUGU":6,"SEMARANG TIMUR":9,"BERGAS":6,"AMBARAWA":3,"DEMAK":5,"KALIWUNGU":3,"KALIWUNGU SELATAN":3,"KARANGTENGAH":3,"UNGARAN BARAT":4,"UNGARAN TIMUR":3,"BAWEN":2},"SIDOARJO":{"SIDOARJO":79,"WARU":70,"CANDI":48,"KRIAN":40,"SUKODONO":38,"GEDANGAN":35,"TAMAN":36,"BUDURAN":29,"TULANGAN":13,"TANGGULANGIN":13,"BALONGBENDO":12,"PRAMBON":12,"SEDATI":22,"PORONG":5,"KREMBUNG":5,"WONOAYU":8,"TARIK":6,"DRIYOREJO":6,"GEMPOL":9,"BEJI":2},"MALANG":{"SUKUN":66,"KEDUNGKANDANG":65,"LOWOKWARU":53,"SINGOSARI":34,"BLIMBING":45,"PAKIS":25,"PAKISAJI":25,"KEPANJEN":19,"KARANG PLOSO":19,"KLOJEN":19,"BULULAWANG":15,"WAGIR":15,"BATU":15,"DAU":9,"TUMPANG":9,"PONCOKUSUMO":8,"JUNREJO":6,"TUREN":6,"WAJAK":6,"SUMBERPUCUNG":7},"BALIKPAPAN":{"BALIKPAPAN UTARA":115,"BALIKPAPAN SELATAN":113,"BALIKPAPAN TENGAH":58,"BALIKPAPAN KOTA":48,"BALIKPAPAN TIMUR":39,"BALIKPAPAN BARAT":40,"SEPAKU":7,"PENAJAM":4},"BEKASI":{"PONDOK GEDE":97,"JATIASIH":56,"TAMBUN SELATAN":23,"BEKASI BARAT":19,"BEKASI SELATAN":14,"MUSTIKA JAYA":14,"JATISAMPURNA":15,"PONDOK MELATI":19,"RAWA LUMBU":11,"BABELAN":12,"MEDAN SATRIA":10,"CIBITUNG":12,"BANTAR GEBANG":7,"GUNUNG PUTRI":7,"CILEUNGSI":6},"DEPOK":{"PANCORAN MAS":43,"SUKMAJAYA":37,"CIMANGGIS":19,"CILODONG":19,"CIPAYUNG":18,"BEJI":15,"SAWANGAN":14,"TAPOS":10,"LIMO":6,"CINERE":6,"CIBINONG":6,"PASAR REBO":7,"JAGAKARSA":6,"BOJONGSARI":5},"BOGOR":{"BOGOR UTARA":47,"CIBINONG":18,"SUKARAJA":13,"TANAH SAREAL":11,"BOGOR BARAT":11,"CITEUREUP":9,"CIOMAS":7,"BOJONG GEDE":10,"TAJURHALANG":7,"BOGOR TENGAH":5,"BOGOR SELATAN":3,"GUNUNG PUTRI":5,"GUNUNG SINDUR":4,"CIAMPEA":4,"KEMANG":3,"CARINGIN":3},"TANGERANG SELATAN":{"PAMULANG":55,"CIPUTAT":36,"CIPUTAT TIMUR":36,"PONDOK AREN":20,"SERPONG":15,"KEBAYORAN LAMA":14,"SETU":10,"CINERE":6,"PASAR MINGGU":4,"BOJONGSARI":7,"GUNUNG SINDUR":8,"CISAUK":3},"BANDUNG":{"BUAHBATU":15,"BOJONGSOANG":9,"ARCAMANIK":9,"MANDALAJATI":8,"CIMENYAN":8,"BALEENDAH":7,"RANCAEKEK":7,"RANCASARI":7,"CILEUNYI":5,"BANJARAN":5,"ANTAPANI":6,"COBLONG":3,"BOJONGLOA KIDUL":4,"BOJONGLOA KALER":2},"TUBAN":{"TUBAN":102,"SEMANDING":44,"PALANG":19,"PLUMPANG":14,"JENU":10,"MERAKURAK":7,"WIDANG":6,"GRABAGAN":4,"MONTONG":4,"KEREK":4,"RENGEL":3,"BRONDONG":8},"TASIKMALAYA":{"CIPEDES":17,"TAWANG":11,"CIKONENG":11,"BUNGURSARI":10,"CIBEUREUM":10,"CIAMIS":10,"RAJAPOLAH":9,"KAWALU":6,"TAMANSARI":6,"INDIHIANG":8,"CISAYONG":7,"MANGKUBUMI":6},"PASURUAN":{"PURWOREJO":32,"GADINGREJO":25,"PANDAAN":17,"BANGIL":13,"KRATON":13,"SUKOREJO":13,"REJOSO":13,"PANGGUNGREJO":9,"PURWOSARI":9,"BEJI":8,"GEMPOL":7,"GRATI":6,"GONDANGWETAN":6},"MADIUN":{"WUNGU":65,"TAMAN":52,"MANGUHARJO":36,"KARTOHARJO":32,"GEGER":20,"JIWAN":25,"MAOSPATI":13,"KEBON SARI":8,"KAWEDANAN":2,"BALEREJO":7,"PILANGKENCENG":5,"DAGANGAN":5,"MAGETAN":8},"KARAWANG":{"TELUKJAMBE TIMUR":34,"KARAWANG TIMUR":26,"KARAWANG BARAT":21,"MAJALAYA":20,"KLARI":14,"CIKAMPEK":6,"PURWASARI":10,"KOTA BARU":7,"KEDUNG WARINGIN":3},"KEDIRI":{"MOJOROTO":32,"KOTA":15,"PESANTREN":11,"NGASEM":8,"GROGOL":8,"PARE":8,"NGADILUWIH":7,"SEMEN":3,"GAMPENGREJO":6,"GURAH":4,"PAGU":4,"KANDAT":4,"TAROKAN":3},"JAKARTA TIMUR":{"PULOGADUNG":30,"KRAMATJATI":13,"CAKUNG":9,"MAKASAR":9,"DUREN SAWIT":9,"KEMAYORAN":7,"TANJUNG PRIOK":7,"JAGAKARSA":7,"JATINEGARA":8,"KEBAYORAN BARU":7},"INDRAMAYU":{"INDRAMAYU":32,"KARANGAMPEL":6,"PATROL":7,"LOSARANG":5,"JATIBARANG":5,"HAURGEULIS":3,"KANDANGHAUR":3,"BALONGAN":4,"SLIYEG":3,"SINDANG":5},"CIKARANG":{"CIBITUNG":62,"CIKARANG BARAT":60,"CIKARANG UTARA":29,"KARANG BAHAGIA":15,"CIKARANG SELATAN":15,"SERANG BARU":14,"CIKARANG PUSAT":9,"CIKARANG TIMUR":7,"SETU":4},"SOLO":{"BANJARSARI":8,"JEBRES":9,"COLOMADU":6,"GONDANGREJO":6,"JATEN":5,"KARTASURA":5,"LAWEYAN":4,"GROGOL":5,"BAKI":3},"YOGYAKARTA":{"MERGANGSAN":32,"UMBULHARJO":10,"DEPOK":11,"KASIHAN":11,"BANGUNTAPAN":8,"BERBAH":6,"SEWON":6,"IMOGIRI":4,"NGAGLIK":4,"GAMPING":4,"MLATI":5,"KALASAN":5},"SUBANG":{"SUBANG":27,"KALIJATI":9,"CIBOGO":9,"PAGADEN":5,"PAGADEN BARAT":5,"PUSAKAJAYA":4,"CIJAMBE":4,"SAGALAHERANG":3,"JALANCAGAK":2,"CIPUNAGARA":2},"BOJONEGORO":{"BOJONEGORO":53,"KAPAS":12,"CEPU":11,"PARENGAN":6,"KEDUNGTUBAN":6,"DANDER":7,"KALITIDU":6,"BALEN":6,"BAURENO":5,"SUMBERREJO":3,"TRUCUK":3},"SALATIGA":{"SIDOREJO":11,"SIDOMUKTI":9,"TINGKIR":7,"TENGARAN":8,"AMBARAWA":6,"BRINGIN":4,"PABELAN":4,"TUNTANG":4,"ARGOMULYO":5,"BAWEN":5},"BANYUWANGI":{"BANYUWANGI":42,"KALIPURO":18,"KABAT":9,"GIRI":8,"ROGOJAMPI":6,"GLAGAH":6,"BLIMBINGSARI":3,"WONGSOREJO":3},"CILEGON":{"CIBEBER":23,"CITANGKIL":10,"KRAMATWATU":11,"JOMBANG":8,"CILEGON":7,"GEROGOL":5,"PURWAKARTA":4},"JOMBANG":{"JOMBANG":24,"DIWEK":6,"PETERONGAN":6,"TEMBELANG":4,"PLOSO":4,"MOJOWARNO":3,"NGORO":3,"JOGOROTO":3},"PROBOLINGGO":{"KANIGARAN":22,"MAYANGAN":14,"DRINGU":10,"KADEMANGAN":8,"KRAKSAAN":9,"KEDOPOK":7,"GENDING":3},"CIMAHI":{"CIMAHI UTARA":25,"CIMAHI SELATAN":16,"CIMAHI TENGAH":11,"NGAMPRAH":7,"PADALARANG":9,"BATUJAJAR":5},"UNGARAN":{"UNGARAN TIMUR":26,"UNGARAN BARAT":14,"BERGAS":14,"BANYUMANIK":8,"GUNUNGPATI":6,"PRINGAPUS":2},"LAMONGAN":{"LAMONGAN":28,"SEKARAN":7,"TIKUNG":6,"SUKODADI":5,"PUCUK":5,"DEKET":6,"BABAT":6,"TURI":4},"JEPARA":{"JEPARA":13,"TAHUNAN":11,"BATEALIT":8,"PECANGAAN":8,"KEMBANG":6,"MAYONG":4},"PURWOKERTO":{"KEMBARAN":8,"PURWOKERTO UTARA":6,"PURWOKERTO SELATAN":6,"PURWOKERTO BARAT":6,"PURWOKERTO TIMUR":5,"BATURRADEN":6,"SOKARAJA":4,"KARANGLEWAS":3},"GARUT":{"TAROGONG KIDUL":14,"KARANGPAWITAN":12,"TAROGONG KALER":5,"CILAWU":5,"BAYONGBONG":4,"GARUT KOTA":8},"CIREBON":{"HARJAMUKTI":10,"KESAMBI":6,"SUMBER":4,"ASTANAJAPURA":3,"GUNUNG JATI":3,"MUNDU":3,"WERU":3},"CIANJUR":{"KARANGTENGAH":11,"CIANJUR":12,"CIBEBER":4,"PACET":4,"CILAKU":3},"KENDAL":{"KENDAL":14,"PATEBON":8,"KALIWUNGU SELATAN":6,"CEPIRING":6,"PEGANDON":4,"KANGKUNG":4,"BRANGSONG":4,"KALIWUNGU":3},"TANGERANG PUSAT":{"PINANG":22,"LARANGAN":7,"CIPONDOH":5,"KARANG TENGAH":6,"CILEDUG":8,"SEPATAN":3,"PASAR KEMIS":3,"KARAWACI":3,"PERIUK":3,"BATUCEPER":3},"PURWAKARTA":{"PURWAKARTA":22,"BABAKANCIKAO":8,"BUNGURSARI":5,"CAMPAKA":4,"JATILUHUR":6,"PASAWAHAN":4},"SAMARINDA":{"SAMARINDA ULU":30,"SUNGAI KUNJANG":10,"SAMARINDA UTARA":7,"SAMARINDA KOTA":7,"LOA JANAN ILIR":5,"SUNGAI PINANG":3},"BLITAR":{"SANAN WETAN":9,"KEPANJEN KIDUL":8,"NGLEGOK":5,"WLINGI":5,"KANIGORO":4,"SUKOREJO":3},"MOJOKERTO":{"MOJOANYAR":7,"MAGERSARI":6,"PRAJURIT KULON":4,"NGORO":5,"BANGSAL":6,"MOJOSARI":4,"JETIS":3,"PURI":4},"KUDUS":{"JATI":10,"KUDUS":6,"JEKULO":5,"UNDAAN":4,"MAYONG":3,"DAWE":2,"KALIWUNGU":4},"SRAGEN":{"KARANGMALANG":8,"SRAGEN":8,"NGRAMBE":4,"NGAWI":3,"SIDOHARJO":4,"SAMBUNGMACAN":2},"SUKABUMI":{"CIBADAK":5,"CISAAT":5,"SUKARAJA":5,"GUNUNG PUYUH":4,"CIKOLE":3,"GUNUNG GURUH":3},"MAGELANG":{"MERTOYUDAN":12,"MAGELANG TENGAH":10,"MUNGKID":8,"SECANG":6,"MAGELANG SELATAN":6,"MAGELANG UTARA":3},"SERANG":{"SERANG":12,"CIPOCOK JAYA":6,"CIRUAS":3,"TAKTAKAN":3,"WALANTAKA":2},"SUMEDANG":{"SUMEDANG UTARA":10,"SUMEDANG SELATAN":6,"PASEH":6,"CIMALAKA":7,"CISARUA":4,"DARMARAJA":4},"BANJARMASIN":{"LIANG ANGGANG":6,"BANJARMASIN SELATAN":3,"BANJARMASIN UTARA":3,"BANJARMASIN TIMUR":3,"LANDASAN ULIN":3,"KERTAK HANYAR":2},"JEMBER":{"SUMBERSARI":13,"KALIWATES":14,"PATRANG":3,"ARJASA":3,"BONDOWOSO":3},"BANDUNG SELATAN":{"MARGAHAYU":3,"BUAHBATU":1,"PADALARANG":1,"ANTAPANI":1}};
-  var merged={};for(var cab in KEC26_DATA){merged[cab]={};for(var k in KEC26_DATA[cab])merged[cab][k]=KEC26_DATA[cab][k];}
+  var merged={};if(Y===2026)for(var cab in KEC26_DATA){merged[cab]={};for(var k in KEC26_DATA[cab])merged[cab][k]=KEC26_DATA[cab][k];}
   if(LIVE.kecamatan&&LIVE.kecamatan.length>0)LIVE.kecamatan.forEach(function(d){if(!merged[d.cabang])merged[d.cabang]={};d.kecamatan.forEach(function(k){merged[d.cabang][k.nama]=(merged[d.cabang][k.nama]||0)+k.count;});});
   var data=[];for(var cab in merged){var kecs=merged[cab],total=0,kecList=[];for(var k in kecs){total+=kecs[k];kecList.push({nama:k,count:kecs[k]});}kecList.sort(function(a,b){return b.count-a.count;});data.push({cabang:cab,total:total,kecamatan_count:kecList.length,kecamatan:kecList,top_kecamatan:kecList[0]?kecList[0].nama:null,top_pct:kecList[0]?Math.round(kecList[0].count/total*100):0});}
   data.sort(function(a,b){return b.total-a.total;});
   window._mergedKec=data;
-  if(!data||data.length===0){document.getElementById('kecCabContent').innerHTML='<div style="text-align:center;padding:30px;color:#9B8E78">Data belum dimuat...</div>';document.getElementById('topKecNas').innerHTML='';document.getElementById('konsentrasiCab').innerHTML='';return;}
+  if(!data||data.length===0){document.getElementById('kecCabContent').innerHTML='<div style="text-align:center;padding:30px;color:#9B8E78">Belum ada data '+Y+'.</div>';document.getElementById('kecMet').innerHTML='';document.getElementById('topKecNas').innerHTML='';document.getElementById('konsentrasiCab').innerHTML='';return;}
   var totalCustomer=data.reduce(function(s,d){return s+d.total;},0);
   var totalKecamatanUnik={};data.forEach(function(d){d.kecamatan.forEach(function(k){totalKecamatanUnik[k.nama]=(totalKecamatanUnik[k.nama]||0)+k.count;});});
   var totalKecUniq=Object.keys(totalKecamatanUnik).length;
   var cabBanyak=data.slice().sort(function(a,b){return b.kecamatan_count-a.kecamatan_count;})[0];
   var cabSedikit=data.slice().filter(function(d){return d.total>=20;}).sort(function(a,b){return a.kecamatan_count-b.kecamatan_count;})[0];
-  document.getElementById('kecMet').innerHTML='<div class="mc"><div class="ml">Total customer 2026</div><div class="mv">'+totalCustomer.toLocaleString('id')+'</div></div>'+'<div class="mc"><div class="ml">Kecamatan unik nasional</div><div class="mv">'+totalKecUniq.toLocaleString('id')+'</div></div>'+'<div class="mc"><div class="ml">Penetrasi terluas</div><div class="mv" style="font-size:14px">'+(cabBanyak?cabBanyak.cabang:'-')+'</div><div class="ms neu">'+(cabBanyak?cabBanyak.kecamatan_count+' kecamatan':'')+'</div></div>'+'<div class="mc"><div class="ml">Penetrasi tersempit</div><div class="mv" style="font-size:14px">'+(cabSedikit?cabSedikit.cabang:'-')+'</div></div>';
+  document.getElementById('kecMet').innerHTML='<div class="mc"><div class="ml">Total customer '+Y+'</div><div class="mv">'+totalCustomer.toLocaleString('id')+'</div></div>'+'<div class="mc"><div class="ml">Kecamatan unik nasional</div><div class="mv">'+totalKecUniq.toLocaleString('id')+'</div></div>'+'<div class="mc"><div class="ml">Penetrasi terluas</div><div class="mv" style="font-size:14px">'+(cabBanyak?cabBanyak.cabang:'-')+'</div><div class="ms neu">'+(cabBanyak?cabBanyak.kecamatan_count+' kecamatan':'')+'</div></div>'+'<div class="mc"><div class="ml">Penetrasi tersempit</div><div class="mv" style="font-size:14px">'+(cabSedikit?cabSedikit.cabang:'-')+'</div></div>';
   var sel=document.getElementById('selKecCab');if(sel.options.length<=1){data.forEach(function(d){var opt=document.createElement('option');opt.value=d.cabang;opt.textContent=cabName(d.cabang)+' ('+d.total+' customer, '+d.kecamatan_count+' kecamatan)';sel.appendChild(opt);});sel.value=data[0].cabang;}
   renderKec();
   var topNas=Object.keys(totalKecamatanUnik).map(function(k){return{nama:k,count:totalKecamatanUnik[k]};}).sort(function(a,b){return b.count-a.count;}).slice(0,15);
@@ -996,21 +1071,25 @@ function bKarakter(){
   function mergeDaily(a,b){var r={};for(var i=0;i<=60;i++){var k=String(i);r[k]=(a[k]||0)+(b[k]||0);}return r;}
   function mergeHari(a,b){var r={};for(var i=0;i<7;i++){var k=String(i);r[k]=(a[k]||0)+(b[k]||0);}return r;}
   var liveOk=live&&!live.error;
-  // Merge Jan-Mei statis (KARAK_H1) + live H2 Jun-Des. Juni tidak double: H1 hanya Jan-Mei.
+  // 2026: Jan–Mei statis (KARAK_H1) + Jun–Des dari Google Sheets. Tahun lain seluruhnya dari Google Sheets.
+  var h1=Y===2026?KARAK_H1:{total_rows:0,total_with_birth:0,parse_errors:0,age_buckets:{},age_daily:{},hari_pesan:{},hari_kirim:{}};
+  var lv=liveOk?live:{total_rows:0,total_with_birth:0,parse_errors:0,age_buckets:{},age_daily:{},hari_pesan:{},hari_kirim:{}};
+  var ketSumber=Y!==2026?'dari Google Sheets':liveOk?'Jan–Mei statis + Jun–Des Google Sheets':'baru Jan–Mei';
+  document.getElementById('karSrc').textContent=' ('+ketSumber+')';
   var d={
-    total_rows:KARAK_H1.total_rows+(liveOk?live.total_rows:0),
-    total_with_birth:KARAK_H1.total_with_birth+(liveOk?live.total_with_birth:0),
-    parse_errors:KARAK_H1.parse_errors+(liveOk?live.parse_errors:0),
-    age_buckets:mergeBuckets(KARAK_H1.age_buckets,liveOk?live.age_buckets:{}),
-    age_daily:mergeDaily(KARAK_H1.age_daily,liveOk?live.age_daily:{}),
-    hari_pesan:mergeHari(KARAK_H1.hari_pesan,liveOk?live.hari_pesan:{}),
-    hari_kirim:mergeHari(KARAK_H1.hari_kirim,liveOk?live.hari_kirim:{})
+    total_rows:h1.total_rows+lv.total_rows,
+    total_with_birth:h1.total_with_birth+lv.total_with_birth,
+    parse_errors:h1.parse_errors+lv.parse_errors,
+    age_buckets:mergeBuckets(h1.age_buckets,lv.age_buckets),
+    age_daily:mergeDaily(h1.age_daily,lv.age_daily),
+    hari_pesan:mergeHari(h1.hari_pesan,lv.hari_pesan),
+    hari_kirim:mergeHari(h1.hari_kirim,lv.hari_kirim)
   };
   var pct=d.total_rows>0?Math.round(d.total_with_birth/d.total_rows*100):0;
   document.getElementById('karMet').innerHTML=
-    '<div class="mc"><div class="ml">Total Pesanan 2026</div><div class="mv">'+d.total_rows.toLocaleString('id')+'</div><div class="ms neu">Jan–Mei statis + Jun–Des live</div></div>'
+    '<div class="mc"><div class="ml">Total Pesanan '+Y+'</div><div class="mv">'+d.total_rows.toLocaleString('id')+'</div><div class="ms neu">'+ketSumber+'</div></div>'
     +'<div class="mc live-card"><div class="ml">Ada Data Lahir</div><div class="mv">'+d.total_with_birth.toLocaleString('id')+'</div><div class="ms up">'+pct+'% coverage</div></div>'
-    +'<div class="mc"><div class="ml">Null / Tanpa Data</div><div class="mv">'+((d.age_buckets&&d.age_buckets.unknown)||0).toLocaleString('id')+'</div><div class="ms neu">'+(100-pct)+'% baris</div></div>'
+    +'<div class="mc"><div class="ml">Null / Tanpa Data</div><div class="mv">'+((d.age_buckets&&d.age_buckets.unknown)||0).toLocaleString('id')+'</div><div class="ms neu">'+(d.total_rows?100-pct:0)+'% baris</div></div>'
     +'<div class="mc"><div class="ml">Parse Error</div><div class="mv">'+(d.parse_errors||0)+'</div><div class="ms neu">format tdk dikenali</div></div>';
 
   var BUCKET_LABELS=['Pre-order','0–7 Hari\n(Sunnah)','8–30 Hari\n(Bln 1)','1–3 Bulan','3 Bln–1 Thn','1–5 Tahun\n(Balita)','5–10 Tahun','10–20 Tahun','> 20 Tahun'];
@@ -1055,47 +1134,37 @@ function bFc(model){
   var lo=model==='ensemble'?FC_LO:FC_M[model].lo;
   var hi=model==='ensemble'?FC_HI:FC_M[model].hi;
   var rmse=model==='ensemble'?412:FC_M[model].rmse;
-  var nowDt=new Date(),curY=nowDt.getFullYear(),curM0=nowDt.getMonth();
-  function calcProj26(mfc){
-    var sum=0;
-    for(var mi=0;mi<12;mi++){
-      var isCompleted=(curY>2026||mi<curM0)&&HM[2026][mi]>0;
-      if(isCompleted)sum+=HM[2026][mi];
-      else if(mi>=7)sum+=mfc[mi-7]||0;
-      else sum+=HM[2026][mi]||0;
-    }
-    return sum;
-  }
-  var total26=calcProj26(fc);
-  var fc27=fc.slice(5).reduce(function(a,b){return a+b;},0);
-  var chg26=pt(19219,total26),chg27=pt(total26,fc27);
+  // Bulan yang sudah selesai memakai angka aktual, sisanya forecast (FC_DATES mulai Agu 2026)
+  function selesai(y,mi){return HM[y]&&HM[y][mi]>0&&(y<CY||(y===CY&&mi<NOW.m-1));}
+  function proj(y,mfc){var t=0;for(var mi=0;mi<12;mi++){var k=(y-2026)*12+mi-7;t+=selesai(y,mi)?HM[y][mi]:(k>=0?mfc[k]:HM[y][mi])||0;}return t;}
+  var total26=proj(2026,fc),fc27=proj(2027,fc);
+  var chg26=pt(sum(HM[2025]),total26),chg27=pt(total26,fc27);
+  var lbl26=CY>2026?'Aktual 2026':'Proyeksi 2026',lbl27=CY>2027?'Aktual 2027':'Proyeksi 2027';
+  var fut=fc.slice(5),pk=Math.max.apply(null,fut);
   var descMap={ensemble:'Ensemble = rata-rata 3 model. CI = spread min/max antar model.',hw:'Holt-Winters ETS. RMSE='+FC_M.hw.rmse+'.',sarima:'SARIMA(1,1,1)(1,1,1,12). RMSE='+FC_M.sarima.rmse+'.',prophet:'Prophet (Meta). RMSE='+FC_M.prophet.rmse+' (terbaik).'};
   document.getElementById('fcDesc').textContent=descMap[model];
-  document.getElementById('fcMetrik').innerHTML='<div class="mc"><div class="ml">Model</div><div class="mv" style="font-size:14px">'+(model==='ensemble'?'Ensemble':FC_M[model].name)+'</div><div class="ms neu">RMSE ≈ '+rmse+'</div></div>'+'<div class="mc"><div class="ml">Proyeksi 2026</div><div class="mv">'+total26.toLocaleString('id')+'</div><div class="ms '+(chg26>0?'up':'dn')+'">'+(chg26>0?'▲':'▼')+' '+Math.abs(chg26)+'% vs 2025</div></div>'+'<div class="mc"><div class="ml">Proyeksi 2027</div><div class="mv">'+fc27.toLocaleString('id')+'</div><div class="ms '+(chg27>0?'up':'dn')+'">'+(chg27>0?'▲':'▼')+' '+Math.abs(chg27)+'% vs 2026</div></div>'+'<div class="mc"><div class="ml">Peak forecast</div><div class="mv">'+Math.max.apply(null,fc).toLocaleString('id')+'</div><div class="ms neu">'+FC_DATES[fc.indexOf(Math.max.apply(null,fc))]+'</div></div>';
+  document.getElementById('fcMetrik').innerHTML='<div class="mc"><div class="ml">Model</div><div class="mv" style="font-size:14px">'+(model==='ensemble'?'Ensemble':FC_M[model].name)+'</div><div class="ms neu">RMSE ≈ '+rmse+'</div></div>'+'<div class="mc"><div class="ml">'+lbl26+'</div><div class="mv">'+total26.toLocaleString('id')+'</div><div class="ms '+(chg26>0?'up':'dn')+'">'+(chg26>0?'▲':'▼')+' '+Math.abs(chg26)+'% vs 2025</div></div>'+'<div class="mc"><div class="ml">'+lbl27+'</div><div class="mv">'+fc27.toLocaleString('id')+'</div><div class="ms '+(chg27>0?'up':'dn')+'">'+(chg27>0?'▲':'▼')+' '+Math.abs(chg27)+'% vs 2026</div></div>'+'<div class="mc"><div class="ml">Puncak forecast 2027</div><div class="mv">'+pk.toLocaleString('id')+'</div><div class="ms neu">'+FC_DATES[5+fut.indexOf(pk)]+'</div></div>';
   var labels20_25=ACT_D.slice(0,72);
   var labels26_01_07=['2026-01','2026-02','2026-03','2026-04','2026-05','2026-06','2026-07'];
   var allLabels=labels20_25.concat(labels26_01_07,FC_DATES); // 96 bulan utuh: 2020-01 s.d. 2027-12
   var totalLen=allLabels.length,fcStartIdx=79; // index 79 = 2026-08
   var act0_72=ACT_V.slice(0,72).concat([HM[2026][0]||null],Array(totalLen-73).fill(null));
   var act26Line=Array(totalLen).fill(null);
-  for(var mi2=0;mi2<12;mi2++){
-    if((curY>2026||mi2<curM0)&&HM[2026][mi2]>0)act26Line[72+mi2]=HM[2026][mi2];
-  }
+  [2026,2027].forEach(function(y){for(var mi=0;mi<12;mi++)if(selesai(y,mi))act26Line[(y-2020)*12+mi]=HM[y][mi];});
   var fcFull=Array(fcStartIdx).fill(null).concat(fc);
   var hiFull=Array(fcStartIdx).fill(null).concat(hi);
   var loFull=Array(fcStartIdx).fill(null).concat(lo);
   var fcColor=model==='ensemble'?'#BA7517':FC_M[model].color;
   var c;
-  c=ch('cFcMain');if(c)c._c=new Chart(c,{type:'line',data:{labels:allLabels,datasets:[{label:'Aktual 2020–2025',data:act0_72,borderColor:'#185FA5',backgroundColor:'rgba(55,138,221,0.06)',borderWidth:1.5,pointRadius:0,fill:true,tension:0.2,order:5},{label:'Aktual 2026',data:act26Line,borderColor:'#5DCAA5',backgroundColor:'transparent',borderWidth:2.5,pointRadius:3,pointBackgroundColor:'#5DCAA5',tension:0.2,order:1},{label:'CI Upper',data:hiFull,borderColor:'transparent',backgroundColor:'rgba(186,117,23,0.12)',borderWidth:0,pointRadius:0,fill:'+1',tension:0.3,order:4},{label:'CI Lower',data:loFull,borderColor:'transparent',backgroundColor:'rgba(186,117,23,0.12)',borderWidth:0,pointRadius:0,fill:false,tension:0.3,order:3},{label:'Forecast',data:fcFull,borderColor:fcColor,backgroundColor:'transparent',borderWidth:2.5,borderDash:[5,4],pointRadius:2,pointBackgroundColor:fcColor,tension:0.3,order:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false}},scales:{y:{min:600,ticks:{font:{size:10},callback:function(v){return v>=1000?Math.round(v/1000)+'k':v;}},grid:{color:'rgba(0,0,0,0.04)'}},x:{ticks:{font:{size:9},maxTicksLimit:20,maxRotation:30},grid:{display:false}}}}});
+  c=ch('cFcMain');if(c)c._c=new Chart(c,{type:'line',data:{labels:allLabels,datasets:[{label:'Aktual 2020–2025',data:act0_72,borderColor:'#185FA5',backgroundColor:'rgba(55,138,221,0.06)',borderWidth:1.5,pointRadius:0,fill:true,tension:0.2,order:5},{label:'Aktual 2026–2027',data:act26Line,borderColor:'#5DCAA5',backgroundColor:'transparent',borderWidth:2.5,pointRadius:3,pointBackgroundColor:'#5DCAA5',tension:0.2,order:1},{label:'CI Upper',data:hiFull,borderColor:'transparent',backgroundColor:'rgba(186,117,23,0.12)',borderWidth:0,pointRadius:0,fill:'+1',tension:0.3,order:4},{label:'CI Lower',data:loFull,borderColor:'transparent',backgroundColor:'rgba(186,117,23,0.12)',borderWidth:0,pointRadius:0,fill:false,tension:0.3,order:3},{label:'Forecast',data:fcFull,borderColor:fcColor,backgroundColor:'transparent',borderWidth:2.5,borderDash:[5,4],pointRadius:2,pointBackgroundColor:fcColor,tension:0.3,order:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false}},scales:{y:{min:600,ticks:{font:{size:10},callback:function(v){return v>=1000?Math.round(v/1000)+'k':v;}},grid:{color:'rgba(0,0,0,0.04)'}},x:{ticks:{font:{size:9},maxTicksLimit:20,maxRotation:30},grid:{display:false}}}}});
   c=ch('cFcModels');if(c)c._c=new Chart(c,{type:'line',data:{labels:FC_DATES,datasets:['hw','sarima','prophet'].map(function(k){return{label:FC_M[k].name,data:FC_M[k].fc,borderColor:FC_M[k].color,backgroundColor:'transparent',borderWidth:2,pointRadius:2,tension:0.3};}).concat([{label:'Ensemble',data:FC_ENS,borderColor:'#BA7517',backgroundColor:'transparent',borderWidth:3,pointRadius:3,tension:0.3}])},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{font:{size:10},callback:function(v){return v>=1000?Math.round(v/1000)+'k':v;}},grid:{color:'rgba(0,0,0,0.04)'}},x:{ticks:{font:{size:9},maxRotation:30},grid:{display:false}}}}});
-  document.getElementById('tFcMod').innerHTML=[{n:'Holt-Winters',r:FC_M.hw.rmse,k:'hw'},{n:'SARIMA',r:FC_M.sarima.rmse,k:'sarima'},{n:'Prophet ⭐',r:FC_M.prophet.rmse,k:'prophet'},{n:'Ensemble',r:412,k:'ensemble'}].map(function(m2){var mfc=m2.k==='ensemble'?FC_ENS:FC_M[m2.k].fc;var t26=calcProj26(mfc);var t27=mfc.slice(5).reduce(function(a,b){return a+b;},0);var chg=pt(19219,t26);return'<tr'+(m2.k===model?' style="font-weight:800;background:#F9F7F2"':'')+'><td>'+m2.n+'</td><td class="nr">'+m2.r+'</td><td class="nr">'+t26.toLocaleString('id')+'</td><td class="nr">'+t27.toLocaleString('id')+'</td><td class="nr '+(chg>0?'up':'dn')+'">'+(chg>0?'+':'')+chg+'%</td></tr>';}).join('');
+  document.getElementById('tFcMod').innerHTML=[{n:'Holt-Winters',r:FC_M.hw.rmse,k:'hw'},{n:'SARIMA',r:FC_M.sarima.rmse,k:'sarima'},{n:'Prophet ⭐',r:FC_M.prophet.rmse,k:'prophet'},{n:'Ensemble',r:412,k:'ensemble'}].map(function(m2){var mfc=m2.k==='ensemble'?FC_ENS:FC_M[m2.k].fc;var t26=proj(2026,mfc),t27=proj(2027,mfc),chg=pt(t26,t27);return'<tr'+(m2.k===model?' style="font-weight:800;background:#F9F7F2"':'')+'><td>'+m2.n+'</td><td class="nr">'+m2.r+'</td><td class="nr">'+t26.toLocaleString('id')+'</td><td class="nr">'+t27.toLocaleString('id')+'</td><td class="nr '+(chg>0?'up':'dn')+'">'+(chg>0?'+':'')+chg+'%</td></tr>';}).join('');
   document.getElementById('tFcDetail').innerHTML=FC_DATES.map(function(d,i){var hw=FC_M.hw.fc[i],sar=FC_M.sarima.fc[i],pro=FC_M.prophet.fc[i],ens=FC_ENS[i];var is27=d.startsWith('2027');return'<tr'+(is27?' style="background:#F9F7F2"':'')+'><td style="font-weight:'+(is27?700:500)+'">'+d+'</td><td class="nr">'+hw.toLocaleString('id')+'</td><td class="nr">'+sar.toLocaleString('id')+'</td><td class="nr">'+pro.toLocaleString('id')+'</td><td class="nr" style="font-weight:700">'+ens.toLocaleString('id')+'</td><td class="nr" style="color:#6B5E45">'+FC_LO[i].toLocaleString('id')+'</td><td class="nr" style="color:#6B5E45">'+FC_HI[i].toLocaleString('id')+'</td></tr>';}).join('');
 }
 
 window.addEventListener('DOMContentLoaded',function(){
-  var curM=new Date().getMonth()+1;
-  var sel=document.getElementById('selBulan');
-  for(var i=0;i<sel.options.length;i++){if(parseInt(sel.options[i].value)===curM){sel.selectedIndex=i;break;}}
+  document.getElementById('selBulan').value=NOW.m;
+  fillYears();applyYear();
   setTimeout(function(){bKarakter();fetchLive();},100);
 });
 </script>
