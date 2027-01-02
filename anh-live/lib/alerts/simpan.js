@@ -69,10 +69,10 @@ export function simpanBlob(klien, kini = Date.now) {
 }
 // Kunci store dibaca SDK dari sambungan store ke proyek Vercel.
 export function klienBlob(muat = () => import('@vercel/blob')) {
-  const gagal = () => new Error('Penyimpanan alert tidak bisa dibaca atau ditulis'), dasar = () => ({ access: 'private', abortSignal: AbortSignal.timeout(30000) });
+  const gagal = (e) => { console.error('alerts penyimpanan', e.constructor.name, e.message); return new Error('Penyimpanan alert tidak bisa dibaca atau ditulis'); }, dasar = () => ({ access: 'private', abortSignal: AbortSignal.timeout(30000) });
   async function baca(p) {
     const { get } = await muat();
-    try { const r = await get(p, { ...dasar(), useCache: false }); return r ? { teks: await new Response(r.stream).text(), etag: r.blob.etag } : null; } catch { throw gagal(); }
+    try { const r = await get(p, { ...dasar(), useCache: false }); return r ? { teks: await new Response(r.stream).text(), etag: r.blob.etag } : null; } catch (e) { throw gagal(e); }
   }
   return {
     baca,
@@ -84,10 +84,10 @@ export function klienBlob(muat = () => import('@vercel/blob')) {
       } catch (e) {
         // Berkas baru yang ternyata sudah dibuat penulis lain tidak punya jenis error sendiri, jadi dicek ulang.
         if (e instanceof BlobPreconditionFailedError || (!etag && await baca(p))) return false;
-        throw gagal();
+        throw gagal(e);
       }
     },
-    async hapus(p) { const { del } = await muat(); try { await del(p); } catch { throw gagal(); } },
+    async hapus(p) { const { del } = await muat(); try { await del(p); } catch (e) { throw gagal(e); } },
   };
 }
 
