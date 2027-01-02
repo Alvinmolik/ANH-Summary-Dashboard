@@ -46,12 +46,12 @@ test('Blob: klien memakai akses privat tanpa cache dan membedakan bentrok dari g
   const sdk = { BlobPreconditionFailedError: Bentrok,
     async get(p, o) { catat.push(['get', p, o]); return p.endsWith('ada.json') ? { statusCode: 200, stream: new Response('{"a":1}').body, blob: { etag: '"e1"' } } : null; },
     async put(p, b, o) { catat.push(['put', p, o]); if (o.ifMatch === 'lama') throw new Bentrok(); if (o.ifMatch === 'rusak' || (!o.ifMatch)) throw new Error('gagal'); return {}; } };
-  const k = klienBlob(async () => sdk);
+  const k = klienBlob('store_x', async () => sdk);
   assert.deepEqual(await k.baca('ada.json'), { teks: '{"a":1}', etag: '"e1"' }); assert.equal(await k.baca('tidak.json'), null);
   assert.equal(await k.tulis('x.json', '1', 'e1'), true); assert.equal(await k.tulis('x.json', '1', 'lama'), false);
   await assert.rejects(k.tulis('x.json', '1', 'rusak'), /Penyimpanan/); await assert.rejects(k.tulis('baru.json', '1', null), /Penyimpanan/);
   assert.equal(await k.tulis('ada.json', '1', null), false);
-  for (const [j, , o] of catat) { assert.equal(o.access, 'private'); if (j === 'get') assert.equal(o.useCache, false); else { assert.equal(o.addRandomSuffix, false); assert.equal(o.allowOverwrite, !!o.ifMatch); } }
+  for (const [j, , o] of catat) { assert.equal(o.access, 'private'); assert.equal(o.storeId, 'store_x'); if (j === 'get') assert.equal(o.useCache, false); else { assert.equal(o.addRandomSuffix, false); assert.equal(o.allowOverwrite, !!o.ifMatch); } }
 });
 test('Blob dipakai hanya bila dipilih lewat ALERTS_STORE', () => {
   assert.equal(simpanDariEnv({ BLOB_STORE_ID: 'x', BLOB_READ_WRITE_TOKEN: 'x' }), null);

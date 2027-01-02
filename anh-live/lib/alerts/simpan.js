@@ -67,9 +67,9 @@ export function simpanBlob(klien, kini = Date.now) {
     async kunci(k, detik) { return (await ganti(k, (v) => (aktif(v) ? undefined : { sampai: kini() + detik * 1000 }))) !== undefined; },
   };
 }
-// Kunci store dibaca SDK dari sambungan store ke proyek Vercel.
-export function klienBlob(muat = () => import('@vercel/blob')) {
-  const gagal = (e) => { console.error('alerts penyimpanan', e.constructor.name, e.message); return new Error('Penyimpanan alert tidak bisa dibaca atau ditulis'); }, dasar = () => ({ access: 'private', abortSignal: AbortSignal.timeout(30000) });
+// Izinnya dari sambungan store ke proyek Vercel (OIDC), jadi tidak ada kunci yang disimpan.
+export function klienBlob(storeId, muat = () => import('@vercel/blob')) {
+  const gagal = (e) => { console.error('alerts penyimpanan', e.constructor.name, e.message); return new Error('Penyimpanan alert tidak bisa dibaca atau ditulis'); }, dasar = () => ({ access: 'private', storeId, abortSignal: AbortSignal.timeout(30000) });
   async function baca(p) {
     const { get } = await muat();
     try { const r = await get(p, { ...dasar(), useCache: false }); return r ? { teks: await new Response(r.stream).text(), etag: r.blob.etag } : null; } catch (e) { throw gagal(e); }
@@ -87,7 +87,7 @@ export function klienBlob(muat = () => import('@vercel/blob')) {
         throw gagal(e);
       }
     },
-    async hapus(p) { const { del } = await muat(); try { await del(p); } catch (e) { throw gagal(e); } },
+    async hapus(p) { const { del } = await muat(); try { await del(p, { storeId }); } catch (e) { throw gagal(e); } },
   };
 }
 
@@ -95,6 +95,6 @@ let memori;
 export function simpanDariEnv(env) {
   const url = env.KV_REST_API_URL || env.UPSTASH_REDIS_REST_URL, token = env.KV_REST_API_TOKEN || env.UPSTASH_REDIS_REST_TOKEN;
   if (url && token) return simpanRedis(url, token);
-  if (env.ALERTS_STORE === 'blob') return simpanBlob(klienBlob());
+  if (env.ALERTS_STORE === 'blob') return simpanBlob(klienBlob(env.ALERTS_BLOB_STORE_ID));
   return env.ALERTS_STORE === 'memori' && env.VERCEL_ENV !== 'production' ? (memori ||= simpanMemori()) : null;
 }

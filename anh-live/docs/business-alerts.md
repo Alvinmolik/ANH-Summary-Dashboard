@@ -77,7 +77,7 @@ Rencana pemberitahuan (`rencanaNotifikasi`) hanya dihitung, selalu `kirim: false
 | `ALERTS_SECRET` | Rahasia sesi, minimal 32 karakter |
 | `ALERTS_USERS` | JSON daftar akun: `nama`, `peran` (`manajer` atau `pic`), `cabang`, `sandi` (hash) |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Redis lewat REST untuk status dan angka gabungan |
-| `ALERTS_STORE=blob` | Pengganti Redis: store Vercel Blob **privat** yang disambungkan ke proyek (Storage, Connect Project). Versi uji memakai ini, khusus lingkungan Preview |
+| `ALERTS_STORE=blob`, `ALERTS_BLOB_STORE_ID` | Pengganti Redis: store Vercel Blob **privat** yang disambungkan ke proyek (Storage, Connect Project). Versi uji memakai ini, khusus lingkungan Preview |
 | `ALERTS_REFRESH_SECRET` | Rahasia penjadwal, minimal 32 karakter |
 | `ALERTS_FINANCE_URL`, `ALERTS_FINANCE_TOKEN` | JSON `{updated, tahunTarget, rows: {"RELEASE 2025": [[...]], "RELEASE 2026": [[...]], "TARGET": [[...]]}}` |
 | `ALERTS_LEADS_URL`, `ALERTS_LEADS_TOKEN` | JSON angka leads harian tanpa nama dan nomor |
