@@ -92,6 +92,8 @@ POST /api/alerts-refresh   Authorization: Bearer <ALERTS_REFRESH_SECRET>
 {"dari":"2025-01","sampai":"2025-04"}   lalu 2025-05 s.d. 2025-08, dan seterusnya
 ```
 
+Di tab Business Alerts, manajer bisa menekan **Tarik data sekarang** atau **Perbarui data**: riwayat diisi bertahap dari Januari dua tahun lalu, lalu alert dihitung. `GET /api/alerts?cek=penyimpanan` (bukan di production) menjawab apakah penyimpanan tersambung.
+
 Setelah itu POST tanpa isi untuk penarikan harian (8 bulan kirim). Untuk uji lokal tanpa Redis: `ALERTS_STORE=memori`, tidak berlaku di production.
 
 ## Batasan

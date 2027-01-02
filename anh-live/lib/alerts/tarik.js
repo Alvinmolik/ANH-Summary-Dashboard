@@ -54,3 +54,16 @@ export async function segarkan(s, o) {
     return { sumber, ringkasan: ev.ringkasan };
   } finally { await s.hapus(KUNCI); }
 }
+
+// Bagian riwayat berikutnya yang belum terisi (4 bulan, dari Januari dua tahun lalu), atau null bila tinggal tarikan harian.
+export function langkahTarik(pesanan, hariIni) {
+  const sambung = geserBulan(hariIni.slice(0, 7), -3);
+  const dari = pesanan.sampai ? tambahHari(pesanan.sampai, 1).slice(0, 7) : `${Number(hariIni.slice(0, 4)) - 2}-01`;
+  if (dari > sambung) return null;
+  const sampai = geserBulan(dari, 3);
+  return { dari, sampai: sampai < sambung ? sampai : sambung };
+}
+export async function tarikBertahap(s, o) {
+  const isi = langkahTarik(await bacaSumber(s, 'pesanan'), o.hariIni), r = await segarkan(s, { ...o, isi });
+  return { ...r, isi, lagi: !!isi && r.sumber?.pesanan === 'ok' };
+}

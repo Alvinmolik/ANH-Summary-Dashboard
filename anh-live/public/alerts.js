@@ -102,12 +102,12 @@
   function catatan(a) { return (D.catatan || {})[a.id] || { status: 'New', pic: a.picUsulan, tenggat: a.tenggatUsulan, audit: [], versi: 0 }; }
   function gambar() {
     var v = D.evaluasi, B = id('alBungkus');
-    if (!v) { B.innerHTML = '<div class="card"><div class="ct">Belum ada hasil evaluasi</div><p>Data belum pernah ditarik. Alert muncul setelah penarikan pertama selesai.</p></div>'; return; }
+    if (!v) { B.innerHTML = '<div class="card"><div class="ct">Belum ada hasil evaluasi</div><p>Data belum pernah ditarik. Alert muncul setelah penarikan pertama selesai.</p>' + (D.pengguna.peran === 'manajer' ? '<button class="ab p" id="alTarik" style="margin-top:12px">Tarik data sekarang</button>' : '') + '</div>'; pasangTarik(); return; }
     var r = v.ringkasan, tanpa = v.indikator.filter(function (i) { return i.kesiapan === 'belum_tersedia' || i.kesiapan === 'menunggu_kolom'; }).length, mgr = D.pengguna.peran === 'manajer';
     B.innerHTML = (D.contoh ? '<div class="card" style="background:#FAEEDA;border-color:#EF9F27;color:#6B4A0B"><strong>Contoh tampilan.</strong> Semua cabang dan angka di bawah karangan, bukan kondisi cabang ANH. Perubahan status di sini tidak disimpan.</div>' : '') +
       '<div class="card" style="padding:10px 14px;background:#F9F7F2;font-size:12px;line-height:1.8"><strong>Dihitung ' + e(waktu(v.dihitung)) + '.</strong> Keuangan memakai bulan closing sampai ' + e(bln(v.tutupSampai)) + '.<br>' +
       Object.keys(v.sumber).map(function (k) { var s = v.sumber[k]; return e(s.nama) + ' ' + bdg(s.status === 'ok' ? 'diperbarui ' + waktu(s.diperbarui) : HASIL[s.status] || s.status, s.status === 'ok' ? 'bg' : s.status === 'tidak_tersedia' ? 'bgr' : 'br'); }).join(' &nbsp; ') +
-      (D.contoh ? '' : ' &nbsp; ' + e(D.pengguna.nama) + ' <button class="ab" id="alKeluar" style="padding:3px 10px">Keluar</button>') + '</div>' +
+      (D.contoh ? '' : ' &nbsp; ' + e(D.pengguna.nama) + (mgr ? ' <button class="ab" id="alTarik" style="padding:3px 10px">Perbarui data</button>' : '') + ' <button class="ab" id="alKeluar" style="padding:3px 10px">Keluar</button>') + '</div>' +
       '<div class="mr">' + kartu('Critical', r.critical, 'cabang', r.critical ? SEV.critical[2] : '') + kartu('Warning', r.warning, 'cabang', r.warning ? '#854F0B' : '') + kartu('Watch', r.watch, 'cabang') + kartu('Tanpa alert', r.aman, 'dari ' + r.cabang + ' cabang') + kartu('Data belum tersedia', tanpa, 'dari ' + v.indikator.length + ' indikator' + (r.tanpaData ? ', ' + r.tanpaData + ' cabang tanpa data' : '')) + '</div>' +
       '<div class="card"><div class="ct">' + (mgr ? 'Tiga prioritas nasional' : 'Prioritas cabang Anda') + '</div><div class="cs">Satu cabang satu prioritas, diurutkan dari severity lalu dampak setara laba per bulan.</div><div class="atop" id="alTop"></div></div>' +
       '<div class="card"><div class="ct">Daftar alert <span class="cs" id="alJumlah" style="margin:0"></span></div><div class="af" id="alSaring" style="margin-bottom:10px"></div><div style="overflow-x:auto"><table class="tbl" id="alTabel"><thead><tr><th>Cabang dan masalah</th><th>Severity</th><th class="nr">Sekarang</th><th class="nr">Pembanding</th><th class="nr">Dampak</th><th>PIC</th><th>Status</th></tr></thead><tbody></tbody></table></div></div>' +
@@ -116,7 +116,23 @@
       (mgr ? '<details class="card" id="alAtur"><summary class="ct" style="cursor:pointer;display:list-item">Pengaturan ambang dan notifikasi</summary><div id="alAturIsi"></div></details>' : '');
     gambarTop(); gambarSaring(); gambarTabel(); gambarTren();
     if (mgr) gambarAtur('');
+    pasangTarik();
     if (id('alKeluar')) id('alKeluar').onclick = function () { api({ aksi: 'keluar' }).then(function () { D = null; formMasuk(); }); };
+  }
+  // Riwayat diisi bertahap, jadi tombol mengulang permintaan sampai server bilang selesai.
+  function pasangTarik() {
+    var t = id('alTarik'); if (!t) return;
+    t.onclick = function () {
+      t.disabled = true;
+      (function lanjut(info) {
+        pesan(info + ' Biarkan halaman ini terbuka.', true);
+        return api({ aksi: 'tarik' }).then(function (r) {
+          if (r.lagi) return lanjut('Riwayat pesanan sampai ' + bln(r.isi.sampai) + ' sudah masuk, melanjutkan.');
+          var g = Object.keys(r.sumber).filter(function (k) { return r.sumber[k] === 'gagal'; });
+          return muat().then(function () { pesan(g.length ? 'Selesai, tetapi sumber ini gagal dibaca: ' + g.join(', ') + '.' : 'Data sudah diperbarui.', !g.length); });
+        });
+      })('Menarik data. Pengisian pertama sekitar 10 menit, berikutnya sekitar 2 menit.').catch(function (x) { t.disabled = false; pesan(x.message); });
+    };
   }
   function barisSiap(i) {
     var n = {}, s = SIAP[i.kesiapan];
