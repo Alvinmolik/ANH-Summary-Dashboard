@@ -1,5 +1,5 @@
 // Penyimpanan status alert, jejak audit, pengaturan, dan angka gabungan. Terpisah dari ERP dan spreadsheet.
-// Produksi: Redis lewat REST (Upstash/Vercel Marketplace). Memori: hanya untuk test dan uji lokal.
+// Redis lewat REST (Upstash/Vercel Marketplace) atau Vercel Blob privat. Memori: hanya untuk test dan uji lokal.
 const J = JSON.stringify;
 
 export function simpanMemori() {
@@ -41,9 +41,60 @@ export function simpanRedis(url, token, fetchFn = fetch) {
   };
 }
 
+// Vercel Blob privat: satu berkas JSON per kunci. Tulisan bersyarat etag, jadi dua penulis tidak saling menimpa.
+export function simpanBlob(klien, kini = Date.now) {
+  const jalur = (k) => `alerts/${k.replace(/[^\w-]/g, '_')}.json`;
+  const baca = async (k) => { const r = await klien.baca(jalur(k)); return { v: r ? JSON.parse(r.teks) : null, etag: r ? r.etag : null }; };
+  // ubah() mengembalikan isi baru, atau undefined untuk membatalkan. Diulang dari isi terbaru bila bentrok.
+  async function ganti(k, ubah) {
+    for (let i = 0; i < 6; i++) {
+      const { v, etag } = await baca(k), baru = ubah(v);
+      if (baru === undefined) return undefined;
+      if (await klien.tulis(jalur(k), J(baru), etag)) return baru;
+    }
+    throw new Error('Penyimpanan alert sedang sibuk');
+  }
+  const aktif = (v) => v && v.sampai > kini();
+  return {
+    async ambil(k) { return (await baca(k)).v; },
+    async simpan(k, v) { await ganti(k, () => v); },
+    async hapus(k) { await klien.hapus(jalur(k)); },
+    async ambilSemua(k) { return (await baca(k)).v || {}; },
+    async ambilIsi(k, f) { return (await baca(k)).v?.[f] ?? null; },
+    async simpanIsi(k, o) { await ganti(k, (v) => ({ ...v, ...o })); },
+    async gantiIsi(k, f, lama, baru) { return (await ganti(k, (v) => (J(v?.[f] ?? null) === J(lama) ? { ...v, [f]: baru } : undefined))) !== undefined; },
+    async hitung(k, detik) { return (await ganti(k, (v) => (aktif(v) ? { ...v, n: v.n + 1 } : { n: 1, sampai: kini() + detik * 1000 }))).n; },
+    async kunci(k, detik) { return (await ganti(k, (v) => (aktif(v) ? undefined : { sampai: kini() + detik * 1000 }))) !== undefined; },
+  };
+}
+// Kunci store dibaca SDK dari sambungan store ke proyek Vercel.
+export function klienBlob(muat = () => import('@vercel/blob')) {
+  const gagal = () => new Error('Penyimpanan alert tidak bisa dibaca atau ditulis'), dasar = () => ({ access: 'private', abortSignal: AbortSignal.timeout(30000) });
+  async function baca(p) {
+    const { get } = await muat();
+    try { const r = await get(p, { ...dasar(), useCache: false }); return r ? { teks: await new Response(r.stream).text(), etag: r.blob.etag } : null; } catch { throw gagal(); }
+  }
+  return {
+    baca,
+    async tulis(p, teks, etag) {
+      const { put, BlobPreconditionFailedError } = await muat();
+      try {
+        await put(p, teks, { ...dasar(), contentType: 'application/json', addRandomSuffix: false, allowOverwrite: !!etag, ...(etag ? { ifMatch: etag } : {}) });
+        return true;
+      } catch (e) {
+        // Berkas baru yang ternyata sudah dibuat penulis lain tidak punya jenis error sendiri, jadi dicek ulang.
+        if (e instanceof BlobPreconditionFailedError || (!etag && await baca(p))) return false;
+        throw gagal();
+      }
+    },
+    async hapus(p) { const { del } = await muat(); try { await del(p); } catch { throw gagal(); } },
+  };
+}
+
 let memori;
 export function simpanDariEnv(env) {
   const url = env.KV_REST_API_URL || env.UPSTASH_REDIS_REST_URL, token = env.KV_REST_API_TOKEN || env.UPSTASH_REDIS_REST_TOKEN;
   if (url && token) return simpanRedis(url, token);
+  if (env.ALERTS_STORE === 'blob') return simpanBlob(klienBlob());
   return env.ALERTS_STORE === 'memori' && env.VERCEL_ENV !== 'production' ? (memori ||= simpanMemori()) : null;
 }
