@@ -707,15 +707,16 @@ function bUtama(){
   var c25=pt(p25,cur);
   var liveSumm=LIVE.summary;
   var liveExtra='',dom;
+  // Kartu pembanding bulan lalu sampai tanggal yang sama; ▲▼ = bulan ini terhadap pembanding
+  function kartuBanding(judul,ini,lalu){
+    var d=ini-lalu,p=lalu>0?Math.round(d/lalu*100):0;
+    return'<div class="mc"><div class="ml">'+judul+' '+BLN[(NOW.m+10)%12]+' 1–'+dom+' (pembanding)</div><div class="mv">'+lalu.toLocaleString('id')+'</div><div class="ms '+(d>=0?'up':'dn')+'">'+(d>=0?'▲':'▼')+' '+Math.abs(p)+'% ('+(d>=0?'+':'')+d+')</div></div>';
+  }
   if(Y===CY&&liveSumm&&liveSumm.this_month!==undefined){
     dom=liveSumm.day_of_month;
-    var lmsd=liveSumm.last_month_same_day;
-    var pmM=NOW.m===1?12:NOW.m-1;
-    var diff=liveSumm.this_month-lmsd;
-    var pctChg=lmsd>0?Math.round(diff/lmsd*100):0;
-    var monthBerjalan=BLN[NOW.m-1],monthLalu=BLN[pmM-1];
-    liveExtra='<div class="mc live-card"><div class="ml" style="color:#3B6D11">🟢 '+monthBerjalan+' ini (s.d. hari ini)</div><div class="mv">'+liveSumm.this_month.toLocaleString('id')+'</div><div class="ms neu">'+'s.d. tgl '+dom+'</div></div>'
-      +('<div class="mc"><div class="ml">'+monthLalu+' 1–'+dom+' (pembanding)</div><div class="mv">'+lmsd.toLocaleString('id')+'</div><div class="ms '+(pctChg>=0?'up':'dn')+'">'+(pctChg>=0?'▲':'▼')+' '+Math.abs(pctChg)+'% ('+(diff>=0?'+':'')+diff+')</div></div>');
+    var monthBerjalan=BLN[NOW.m-1];
+    liveExtra='<div class="mc live-card"><div class="ml" style="color:#3B6D11">🟢 Pesanan '+monthBerjalan+' (s.d. hari ini)</div><div class="mv">'+liveSumm.this_month.toLocaleString('id')+'</div><div class="ms neu">'+'s.d. tgl '+dom+'</div></div>'
+      +kartuBanding('Pesanan',liveSumm.this_month,liveSumm.last_month_same_day);
   }
   var isBulanBerjalan=m===curMon(),belum=m>curMon();
   var cust2026Card=isBulanBerjalan&&p25>0
@@ -728,7 +729,8 @@ function bUtama(){
     var ekorLive=0;
     if(LIVE.kambing&&LIVE.kambing.this_month)ekorLive=Object.values(LIVE.kambing.this_month).reduce(function(a,b){return a+b;},0);
     var ekorProgress=ekor25>0?Math.round(ekorLive/ekor25*100):null;
-    ekorCard='<div class="mc" style="border:1.5px solid #BA7517"><div class="ml" style="color:#BA7517">🐑 Ekor '+mn+' (s.d. hari ini)</div><div class="mv">'+ekorLive.toLocaleString('id')+'</div><div class="ms neu">'+(ekorProgress?'📈 '+ekorProgress+'% progress vs '+mn+' \''+yy(Y-1)+'':'s.d. tgl '+(dom||'—'))+'</div></div>';
+    ekorCard='<div class="mc" style="border:1.5px solid #BA7517"><div class="ml" style="color:#BA7517">🐑 Ekor '+mn+' (s.d. hari ini)</div><div class="mv">'+ekorLive.toLocaleString('id')+'</div><div class="ms neu">'+(ekorProgress?'📈 '+ekorProgress+'% progress vs '+mn+' \''+yy(Y-1)+'':'s.d. tgl '+(dom||'—'))+'</div></div>'
+      +(Y===CY&&liveSumm?kartuBanding('🐑 Ekor',ekorLive,liveSumm.ekor_last_month_same_day):'');
   }else{
     ekorCard='<div class="mc" style="border:1.5px solid #BA7517"><div class="ml" style="color:#BA7517">🐑 Ekor '+mn+' '+Y+'</div><div class="mv">'+(ekor26>0?ekor26.toLocaleString('id'):'—')+'</div><div class="ms '+(ekorChg25!==null?(ekorChg25>0?'up':'dn'):'neu')+'">'+(ekorChg25!==null?(ekorChg25>0?'▲':'▼')+' '+Math.abs(ekorChg25)+'% vs '+mn+' \''+yy(Y-1)+'':'—')+'</div></div>';
   }
